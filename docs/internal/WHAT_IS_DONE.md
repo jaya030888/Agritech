@@ -40,8 +40,11 @@
 - **Mobile & Bilingual:** Mobile-first layout, large touch targets, English default with Hindi toggle (`src/i18n/translations.ts`).
 
 ## 4. Backend and Database
-- **Implemented:** `api/grade.js` (Vercel serverless function with `POST`-only guard, `2 MB` payload limit, `15 req/min` IP rate limit, `15s` timeout, schema validation, and optional `/reference_photos` few-shot support).
-- **Configured / Prepared (Not Yet Connected to Live DB):** `db/migrations/001_initial_schema.sql` (6 PostgreSQL tables with indexes and `is_demo` flags) and `db/seed.sql` (idempotent `ON CONFLICT DO NOTHING` reference price seed). No Express server exists; no live Render PostgreSQL instance is connected yet.
+- **Implemented (`api/` Vercel Serverless Functions):**
+  - `GET /api/health` (`api/health.js`): Returns `status: "ok"`, `mode: "seeded-demo-no-db"`, `databaseConfigured: false`, and `aiConfigured`.
+  - `GET /api/demo` (`api/demo.js`): Serves the clearly labelled read-only demo dataset (`isDemo: true`, `persistence: "client-indexeddb-only"`).
+  - `POST /api/grade` (`api/grade.js`): Server-side Gemini pre-grader with `2 MB` payload limit, `15 req/min` IP rate limit, `15s` timeout, CORS headers, and schema validation.
+- **Database Status (Skipped by Design):** External database deployment is intentionally excluded. `db/migrations/001_initial_schema.sql` and `db/seed.sql` are preserved in the repository for future reference only; all demo persistence runs locally in IndexedDB (`Dexie.js`).
 
 ## 5. Engineering Quality
 - Modular separation: `schemas/` (`marketplaceSchemas.ts`), `repositories/` (`marketplaceRepository.ts` with atomic Dexie transactions), `hooks/` (`useMarketplaceSync.ts`), `services/`, and reusable UI primitives (`WarningBanner.tsx`, `GradeScheduleBar.tsx`).

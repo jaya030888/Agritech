@@ -2,7 +2,13 @@
 
 ## Overview
 
-MandiFair Bihar is a client-side React + TypeScript Progressive Web App (PWA) designed for offline-first operation using IndexedDB (`Dexie.js`) and Workbox service worker caching.
+MandiFair is a React + TypeScript Progressive Web App (PWA) with Vercel serverless backend endpoints (`api/health.js`, `api/demo.js`, `api/grade.js`) and client-side IndexedDB (`Dexie.js`) persistence. **No external persistent database is deployed** (`databaseConfigured: false`); `db/migrations/001_initial_schema.sql` and `db/seed.sql` are preserved for future reference only.
+
+## Backend Endpoints (`api/`)
+
+- `GET /api/health`: Returns service health, `mode: "seeded-demo-no-db"`, `databaseConfigured: false`, and `aiConfigured`.
+- `GET /api/demo`: Serves the read-only, clearly labelled seeded demo reference dataset (`isDemo: true`, `persistence: "client-indexeddb-only"`).
+- `POST /api/grade`: Validates `{ imageBase64, mimeType, checklist }`, calls Gemini `gemini-2.5-flash` server-side using `GEMINI_API_KEY`, and enforces `2 MB` size limit, `15 req/min` IP rate limit, and `15s` timeout.
 
 ## Components
 

@@ -46,11 +46,14 @@ A lightweight, offline-first PWA marketplace that ranks crop offers by **net pay
 - `Dexie.js` (IndexedDB) stores listings, drafts, compressed photos, buyer offers, contracts, and an idempotent `syncQueue`.
 - Sync runs on app open, when connectivity returns (verified by a `HEAD` probe, not just `navigator.onLine`), and on **Sync Now**.
 
-## Tech Stack
+## Tech Stack & Backend Architecture
 
-- React 19, TypeScript, Vite 8, Tailwind CSS v4, `lucide-react`
-- `vite-plugin-pwa` (Workbox), `dexie` (IndexedDB), `vitest`
-- Optional Google Gemini Vision API (`gemini-2.5-flash`)
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, `lucide-react`, `vite-plugin-pwa` (Workbox), `dexie` (IndexedDB)
+- **Backend (Vercel Serverless Functions):**
+  - `GET /api/health` — Backend health & configuration check (`mode: "seeded-demo-no-db"`)
+  - `GET /api/demo` — Read-only seeded demo dataset (`isDemo: true`)
+  - `POST /api/grade` — Server-side Gemini Vision pre-grader (`GEMINI_API_KEY` stays private on server)
+- **Persistence:** No external database is deployed. Demo data is bundled and served read-only; farmer drafts and demo interactions persist locally in browser IndexedDB (`Dexie.js`). SQL schema files in `db/` are preserved for future reference.
 
 ## Setup & Run Instructions
 
