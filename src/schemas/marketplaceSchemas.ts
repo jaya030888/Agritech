@@ -43,9 +43,13 @@ export const BuyerRequirementInputSchema = z
     message: 'Floor price cannot exceed Grade B price',
   });
 
-export const AIPreGradeResponseSchema = z.object({
-  primaryGrade: z.enum(['A', 'B']),
-  gradeRange: z.string().min(1).max(60),
-  confidence: z.number().min(0).max(100),
+export const GradeApiResponseSchema = z.object({
+  grade_range: z
+    .array(z.enum(['A', 'B', 'C', 'unsure']))
+    .min(1)
+    .max(2),
+  confidence: z.enum(['low', 'medium', 'high']),
   reasons: z.array(z.string().min(1).max(200)).min(1).max(5),
+  photo_quality: z.enum(['poor', 'ok', 'good']),
+  needs_retake: z.boolean(),
 });

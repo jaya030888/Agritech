@@ -28,11 +28,15 @@ export interface QualityChecklist {
 }
 
 export interface AIPreGrade {
-  gradeRange: string; // e.g. "Grade A–B"
+  gradeRange: string; // e.g. "Grade B–A" or "Unsure"
   primaryGrade: 'A' | 'B';
   confidence: number; // 0 - 100
+  confidenceLabel?: 'low' | 'medium' | 'high';
+  photoQuality?: 'poor' | 'ok' | 'good';
+  needsRetake?: boolean;
+  fallbackMessage?: string;
   reasons: string[];
-  source: 'gemini-vision' | 'offline-checklist';
+  source: 'serverless-gemini' | 'offline-checklist';
 }
 
 export interface FarmerListing {
@@ -143,6 +147,7 @@ export interface DealContract {
   transportRatePerKmPerQuintal: number;
   requestType: 'sample' | 'visit';
   status: ContractStatus;
+  aiEstimate?: AIPreGrade;
   inspectedGrade?: Grade;
   inspectionNotes?: string;
   computedHeadlinePrice?: number;

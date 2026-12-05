@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { KeyRound, Languages, LogIn, LogOut, Plane, Sprout } from 'lucide-react';
+import { Languages, LogIn, LogOut, Plane, Sprout } from 'lucide-react';
 import { AuthView } from './components/AuthView';
 import { ConnectivityBanner } from './components/ConnectivityBanner';
 import { LandingSection } from './components/LandingSection';
@@ -22,7 +22,6 @@ const ResearchTab = lazy(() =>
 );
 
 type TabKey = 'overview' | 'sell' | 'buy' | 'contracts' | 'research' | 'login' | 'signup';
-const API_KEY_STORAGE = 'mandifair_gemini_key_v1';
 
 export function App() {
   const [lang, setLang] = useState<Language>('en');
@@ -31,10 +30,6 @@ export function App() {
     authService.getSession(),
   );
   const [roleNotice, setRoleNotice] = useState<string | null>(null);
-  const [geminiApiKey, setGeminiApiKey] = useState<string>(
-    () => localStorage.getItem(API_KEY_STORAGE) ?? '',
-  );
-  const [showKeyModal, setShowKeyModal] = useState(false);
 
   const {
     isOnline,
@@ -72,12 +67,6 @@ export function App() {
     setActiveTab('overview');
   };
 
-  const saveApiKey = (key: string) => {
-    setGeminiApiKey(key);
-    localStorage.setItem(API_KEY_STORAGE, key);
-    setShowKeyModal(false);
-  };
-
   const navItems: { key: TabKey; label: string }[] = [
     { key: 'overview', label: lang === 'hi' ? 'परिचय' : 'Overview' },
     { key: 'sell', label: lang === 'hi' ? 'किसान बिक्री' : 'Farmer Dashboard' },
@@ -110,11 +99,10 @@ export function App() {
                   setRoleNotice(null);
                   setActiveTab(item.key);
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap transition cursor-pointer ${
-                  activeTab === item.key
+                className={`px-3 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap transition cursor-pointer ${activeTab === item.key
                     ? 'bg-[#143D2B] text-white font-medium'
                     : 'text-[#5A5E59] hover:text-[#1A1D1B] hover:bg-[#F2EFE7]'
-                }`}
+                  }`}
               >
                 {item.label}
               </button>
@@ -160,24 +148,14 @@ export function App() {
             <button
               type="button"
               onClick={() => setSimulatedOffline((prev) => !prev)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs border transition cursor-pointer ${
-                simulatedOffline
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs border transition cursor-pointer ${simulatedOffline
                   ? 'border-[#8C2D19] bg-[#FDF6F5] text-[#8C2D19] font-medium'
                   : 'border-[#E2DDD2] text-[#5A5E59] hover:bg-[#F2EFE7]'
-              }`}
+                }`}
               title="Simulate airplane mode for live offline demo"
             >
               <Plane className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.demoOfflineBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowKeyModal(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#E2DDD2] text-xs text-[#5A5E59] hover:bg-[#F2EFE7] cursor-pointer"
-              title="Optional Gemini API Key"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
             </button>
 
             <button
@@ -239,7 +217,6 @@ export function App() {
               listings={listings}
               buyerRequirements={buyerRequirements}
               pendingPhotos={pendingPhotos}
-              geminiApiKey={geminiApiKey}
               isOnline={isOnline}
               lastUpdatedAt={lastSyncedAt ?? listings[0]?.cachedAt}
               onSaveListing={async (listing, isDraft, photoPayload) => {
@@ -315,48 +292,6 @@ export function App() {
           <span>PromptWars x Quad Patna · Offline-First PWA</span>
         </div>
       </footer>
-
-      {showKeyModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-[#FAF8F4] border border-[#E2DDD2] rounded-lg max-w-md w-full p-6 space-y-4">
-            <h3 className="font-editorial text-xl font-medium text-[#1A1D1B]">
-              Optional Gemini Vision API Key
-            </h3>
-            <p className="text-xs text-[#5A5E59] leading-relaxed">
-              Add a Google Gemini API key to enable live photo pre-grading when online. Without a
-              key (or when offline), the app automatically uses the offline checklist pre-grader.
-            </p>
-            <input
-              type="password"
-              defaultValue={geminiApiKey}
-              id="gemini-key-input"
-              placeholder="AIza..."
-              className="w-full rounded-md border border-[#E2DDD2] bg-white px-3 py-2 text-sm"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowKeyModal(false)}
-                className="px-4 py-2 rounded-md border border-[#E2DDD2] text-xs font-medium cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const input = document.getElementById(
-                    'gemini-key-input',
-                  ) as HTMLInputElement | null;
-                  saveApiKey(input?.value ?? '');
-                }}
-                className="px-4 py-2 rounded-md bg-[#143D2B] text-white text-xs font-medium cursor-pointer"
-              >
-                Save Key
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

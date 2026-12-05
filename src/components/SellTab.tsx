@@ -30,7 +30,6 @@ interface SellTabProps {
   listings: FarmerListing[];
   buyerRequirements: BuyerRequirement[];
   pendingPhotos: PendingPhoto[];
-  geminiApiKey: string;
   isOnline: boolean;
   lastUpdatedAt?: string;
   onSaveListing: (
@@ -71,7 +70,6 @@ export const SellTab: React.FC<SellTabProps> = ({
   listings,
   buyerRequirements,
   pendingPhotos,
-  geminiApiKey,
   isOnline,
   lastUpdatedAt,
   onSaveListing,
@@ -102,6 +100,10 @@ export const SellTab: React.FC<SellTabProps> = ({
   });
   const [skipAI, setSkipAI] = useState<boolean>(false);
   const [manualGrade, setManualGrade] = useState<'A' | 'B'>('A');
+  const [aiPreview, setAiPreview] = useState<ReturnType<typeof runOfflineChecklistPreGrade> | null>(
+    null,
+  );
+  const [isEvaluatingAI, setIsEvaluatingAI] = useState(false);
   const [photoPayload, setPhotoPayload] = useState<
     { dataUrl: string; mimeType: string; sizeKb: number; photoHash: string } | undefined
   >(undefined);
@@ -120,8 +122,19 @@ export const SellTab: React.FC<SellTabProps> = ({
     try {
       const compressed = await compressPhotoOnPhone(file, 1000, 0.72);
       setPhotoPayload(compressed);
+      if (!skipAI) {
+        setIsEvaluatingAI(true);
+        const estimate = await generateAIPreGrade({
+          crop,
+          checklist,
+          photoDataUrl: compressed.dataUrl,
+        });
+        setAiPreview(estimate);
+        setManualGrade(estimate.primaryGrade);
+        setIsEvaluatingAI(false);
+      }
     } catch {
-      // Fail gracefully
+      setIsEvaluatingAI(false);
     }
   };
 
@@ -132,23 +145,28 @@ export const SellTab: React.FC<SellTabProps> = ({
       localStorage.setItem('mandifair_last_district', district);
       localStorage.setItem('mandifair_last_village', village);
 
-      const aiPreGrade = skipAI
+      const baseEstimate = skipAI
         ? {
             gradeRange: `Manual Grade ${manualGrade}`,
             primaryGrade: manualGrade,
             confidence: 100,
+            confidenceLabel: 'high' as const,
             reasons: ['Farmer/FPO skipped AI and selected grade manually (confirm at inspection)'],
             source: 'offline-checklist' as const,
           }
-        : isOnline
-          ? await generateAIPreGrade({
-              crop,
-              variety,
-              checklist,
-              photoDataUrl: photoPayload?.dataUrl,
-              apiKey: geminiApiKey,
-            })
-          : runOfflineChecklistPreGrade(crop, checklist);
+        : aiPreview ??
+          (isOnline
+            ? await generateAIPreGrade({
+                crop,
+                checklist,
+                photoDataUrl: photoPayload?.dataUrl,
+              })
+            : runOfflineChecklistPreGrade(crop, checklist));
+
+      const aiPreGrade = {
+        ...baseEstimate,
+        primaryGrade: manualGrade, // Respect user's override if changed
+      };
 
       const newListing: FarmerListing = {
         id: `lst-${Date.now()}`,
@@ -471,6 +489,59 @@ export const SellTab: React.FC<SellTabProps> = ({
                 />
               )}
 
+              {isEvaluatingAI && (
+                <div className="rounded-md border border-[#E2DDD2] bg-[#F2EFE7] p-3 text-xs text-[#5A5E59]">
+                  Running AI photo pre-grade estimate...
+                </div>
+              )}
+
+              {aiPreview && !isEvaluatingAI && (
+                <div className="rounded-md border border-[#D9C7A3] bg-[#F5EFE0] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#1A1D1B]">
+                      AI estimate, confirm at inspection: <strong>{aiPreview.gradeRange}</strong>
+                    </span>
+                    <span className="text-[11px] text-[#8C6D46] capitalize">
+                      Confidence: {aiPreview.confidenceLabel ?? 'medium'}
+                    </span>
+                  </div>
+                  {aiPreview.needsRetake && (
+                    <div className="rounded bg-[#FDF6F5] border border-[#C59B95] px-2.5 py-1.5 text-xs text-[#8C2D19]">
+                      Photo quality is {aiPreview.photoQuality ?? 'poor'}. Please retake in brighter
+                      daylight or select grade manually below.
+                    </div>
+                  )}
+                  {aiPreview.fallbackMessage && (
+                    <div className="text-xs text-[#6B2D26]">{aiPreview.fallbackMessage}</div>
+                  )}
+                  <ul className="text-xs text-[#5A5E59] list-disc pl-4 space-y-0.5">
+                    {aiPreview.reasons.map((r, idx) => (
+                      <li key={idx}>{r}</li>
+                    ))}
+                  </ul>
+                  {(() => {
+                    const topBuyer = buyerRequirements.find((b) => b.crop === crop);
+                    const rulePrice = topBuyer?.gradePrices[manualGrade];
+                    const mismatch = manualGrade !== aiPreview.primaryGrade;
+                    return (
+                      <div className="pt-1.5 border-t border-[#D9C7A3] text-xs space-y-1">
+                        {rulePrice && (
+                          <div className="text-[#143D2B] font-medium">
+                            Grade {manualGrade} rule price (top {crop} buyer): ₹{rulePrice}/Q
+                          </div>
+                        )}
+                        {mismatch && (
+                          <div className="text-[#8C2D19]">
+                            Mismatch flagged: Your selected Grade {manualGrade} differs from AI
+                            estimate ({aiPreview.gradeRange}). Final grade is set at inspection.
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
               <div className="rounded-md border border-[#E2DDD2] bg-[#FAF8F4] p-3 space-y-2">
                 <label className="flex items-center gap-2 text-xs text-[#1A1D1B] cursor-pointer">
                   <input
@@ -481,24 +552,22 @@ export const SellTab: React.FC<SellTabProps> = ({
                   />
                   Skip AI pre-grade &amp; enter grade manually
                 </label>
-                {skipAI && (
-                  <div className="flex gap-2">
-                    {(['A', 'B'] as const).map((g) => (
-                      <button
-                        key={g}
-                        type="button"
-                        onClick={() => setManualGrade(g)}
-                        className={`flex-1 py-1.5 rounded text-xs font-medium border cursor-pointer ${
-                          manualGrade === g
-                            ? 'bg-[#143D2B] text-white border-[#143D2B]'
-                            : 'bg-white text-[#1A1D1B] border-[#E2DDD2]'
-                        }`}
-                      >
-                        Manual Grade {g}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="flex gap-2">
+                  {(['A', 'B'] as const).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setManualGrade(g)}
+                      className={`flex-1 py-1.5 rounded text-xs font-medium border cursor-pointer ${
+                        manualGrade === g
+                          ? 'bg-[#143D2B] text-white border-[#143D2B]'
+                          : 'bg-white text-[#1A1D1B] border-[#E2DDD2]'
+                      }`}
+                    >
+                      Grade {g} {aiPreview && aiPreview.primaryGrade === g ? '(AI Pre-filled)' : ''}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <p className="text-xs text-[#5A5E59] leading-relaxed">{t.kvkNote}</p>

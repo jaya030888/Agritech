@@ -66,8 +66,12 @@ npx vitest run    # Run unit tests
 
 ## Environment Variables
 
-- `VITE_GEMINI_API_KEY` *(optional)*: Gemini API key for live photo pre-grading. Note: in a pure client-side build, any `VITE_*` variable is bundled into browser JS; prefer entering a key only in the in-app modal or adding a serverless proxy before production.
-- `VITE_SYNC_ENDPOINT` *(optional)*: Remote REST endpoint for idempotent sync (`POST /listings`, `/photos`, `/contracts`, `/buyer-requirements`).
+Set these **server-side only** in your Vercel Project Settings -> Environment Variables (never prefix with `VITE_`):
+- `GEMINI_API_KEY`: Google Gemini API key used exclusively by `api/grade.js`.
+- `GEMINI_MODEL`: Gemini model ID (default `gemini-2.5-flash`).
+- `VITE_SYNC_ENDPOINT` *(optional)*: Remote REST endpoint for idempotent sync.
+
+*(Note: AI accuracy on real Bihar farm photos is **not yet measured**; AI runs through `POST /api/grade` and falls back to manual checklist grading offline.)*
 
 ## Demo Credentials & Access
 

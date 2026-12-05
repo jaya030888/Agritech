@@ -1,13 +1,14 @@
-import { AIPreGradeResponseSchema } from '../schemas/marketplaceSchemas';
+import { GradeApiResponseSchema } from '../schemas/marketplaceSchemas';
 import type { AIPreGrade, CropType, QualityChecklist } from '../types';
 
 /**
  * Deterministic offline pre-grader based on standard grain checklist thresholds.
- * Always labelled "AI estimate, confirm at inspection".
+ * Used when offline, when AI is skipped, or when /api/grade fails/times out.
  */
 export function runOfflineChecklistPreGrade(
   crop: CropType,
   checklist: QualityChecklist,
+  fallbackMessage?: string,
 ): AIPreGrade {
   const reasons: string[] = [];
   let points = 0;
@@ -50,114 +51,127 @@ export function runOfflineChecklistPreGrade(
   let primaryGrade: 'A' | 'B' = 'B';
   let gradeRange = 'Grade B (confirm vs Floor)';
   let confidence = 74;
+  let confidenceLabel: 'low' | 'medium' | 'high' = 'medium';
 
   if (points >= 8) {
     primaryGrade = 'A';
     gradeRange = 'Grade A–B';
     confidence = 82;
-  } else if (points >= 6) {
-    primaryGrade = 'B';
-    gradeRange = 'Grade A–B';
-    confidence = 76;
+    confidenceLabel = 'medium';
   }
 
   return {
     gradeRange,
     primaryGrade,
     confidence,
+    confidenceLabel,
+    fallbackMessage,
     reasons,
     source: 'offline-checklist',
   };
 }
 
 /**
- * Calls Gemini Vision API when online + API key available + photo uploaded.
- * Falls back cleanly to offline checklist pre-grader on any error or offline state.
+ * Calls the serverless /api/grade endpoint when online with a photo.
+ * Never sends personal data (names, phones, locations) and never holds an API key.
+ * Falls back cleanly to manual/checklist pre-grader on any failure or timeout.
  */
 export async function generateAIPreGrade(params: {
   crop: CropType;
-  variety: string;
   checklist: QualityChecklist;
   photoDataUrl?: string;
-  apiKey?: string;
+  endpointUrl?: string;
 }): Promise<AIPreGrade> {
-  const { crop, variety, checklist, photoDataUrl, apiKey } = params;
-  const effectiveKey = apiKey?.trim() || import.meta.env.VITE_GEMINI_API_KEY?.trim();
+  const { crop, checklist, photoDataUrl, endpointUrl = '/api/grade' } = params;
 
-  if (!navigator.onLine || !effectiveKey || !photoDataUrl) {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return runOfflineChecklistPreGrade(
+      crop,
+      checklist,
+      'Offline: using manual checklist estimate. You can adjust the grade below.',
+    );
+  }
+
+  if (!photoDataUrl) {
     return runOfflineChecklistPreGrade(crop, checklist);
   }
 
-  try {
-    const match = photoDataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
-    if (!match) {
-      return runOfflineChecklistPreGrade(crop, checklist);
-    }
-    const [, mimeType, base64Data] = match;
-
-    const prompt = `You are an agricultural quality pre-screener for Bihar, India.
-Inspect this photo of ${crop} (${variety || 'standard variety'}) along with the farmer/FPO checklist:
-- Moisture (meter/farmer-entered): ${checklist.moisturePct}%
-- Broken/damaged: ${checklist.brokenPct}%
-- Foreign matter: ${checklist.foreignMatterPct}%
-- Discolored/chalky: ${checklist.discoloredPct}%
-- Uniformity: ${checklist.uniformity}
-
-Important: Do NOT claim to measure moisture from the photo. Do NOT claim field accuracy.
-Return ONLY valid JSON:
-{"primaryGrade":"A"|"B","gradeRange":"Grade A–B"|"Grade B (confirm vs Floor)","confidence":number_50_to_90,"reasons":["short reason 1","short reason 2","short reason 3"]}`;
-
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(effectiveKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mimeType, data: base64Data } },
-              ],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.2,
-          },
-        }),
-      },
+  const match = photoDataUrl.match(/^data:(image\/[a-zA-Z+]+);base64,(.+)$/);
+  if (!match) {
+    return runOfflineChecklistPreGrade(
+      crop,
+      checklist,
+      'Invalid photo format — using manual checklist estimate.',
     );
-    window.clearTimeout(timeoutId);
+  }
+  const [, mimeType, imageBase64] = match;
+
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 15_000);
+
+  try {
+    // Only send anonymous crop + checklist + compressed photo (no names/phones/locations)
+    const response = await fetch(endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        imageBase64,
+        mimeType,
+        checklist: {
+          crop,
+          moisturePct: checklist.moisturePct,
+          brokenPct: checklist.brokenPct,
+          foreignMatterPct: checklist.foreignMatterPct,
+          uniformity: checklist.uniformity,
+        },
+      }),
+    });
 
     if (!response.ok) {
-      return runOfflineChecklistPreGrade(crop, checklist);
+      return runOfflineChecklistPreGrade(
+        crop,
+        checklist,
+        'AI pre-grade service unavailable — switched to manual checklist grade.',
+      );
     }
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return runOfflineChecklistPreGrade(crop, checklist);
-    }
-
-    const rawJson: unknown = JSON.parse(rawText);
-    const validated = AIPreGradeResponseSchema.safeParse(rawJson);
+    const rawJson: unknown = await response.json();
+    const validated = GradeApiResponseSchema.safeParse(rawJson);
     if (!validated.success) {
-      return runOfflineChecklistPreGrade(crop, checklist);
+      return runOfflineChecklistPreGrade(
+        crop,
+        checklist,
+        'AI response was invalid — switched to manual checklist grade.',
+      );
     }
+
+    const data = validated.data;
+    const isUnsure = data.grade_range.includes('unsure') || data.needs_retake;
+    const primaryGrade: 'A' | 'B' = data.grade_range.includes('A') && !isUnsure ? 'A' : 'B';
+    const gradeRange = isUnsure
+      ? 'Unsure (Retake Recommended)'
+      : `Grade ${data.grade_range.join('–')}`;
+    const confidence =
+      data.confidence === 'high' ? 85 : data.confidence === 'medium' ? 70 : 45;
 
     return {
-      gradeRange: validated.data.gradeRange,
-      primaryGrade: validated.data.primaryGrade,
-      confidence: Math.max(45, Math.min(90, Math.round(validated.data.confidence))),
-      reasons: validated.data.reasons.slice(0, 4),
-      source: 'gemini-vision',
+      gradeRange,
+      primaryGrade,
+      confidence,
+      confidenceLabel: data.confidence,
+      photoQuality: data.photo_quality,
+      needsRetake: data.needs_retake,
+      reasons: data.reasons,
+      source: 'serverless-gemini',
     };
   } catch {
-    return runOfflineChecklistPreGrade(crop, checklist);
+    return runOfflineChecklistPreGrade(
+      crop,
+      checklist,
+      'AI request timed out or failed — switched to manual checklist grade.',
+    );
+  } finally {
+    globalThis.clearTimeout(timeoutId);
   }
 }

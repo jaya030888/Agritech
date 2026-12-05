@@ -100,6 +100,13 @@ export const ContractsTab: React.FC<ContractsTabProps> = ({
                   <p className="text-xs text-[#5A5E59] mt-1">
                     {c.sellerName} → {c.buyerName} · {c.district} ({c.distanceKm} km)
                   </p>
+                  {c.aiEstimate && (
+                    <p className="text-xs text-[#8C6D46] mt-0.5">
+                      AI estimate (confirm at inspection): <strong>{c.aiEstimate.gradeRange}</strong>
+                      {c.aiEstimate.confidenceLabel ? ` (${c.aiEstimate.confidenceLabel})` : ''}
+                      {c.inspectedGrade ? ` · Buyer Inspected: Grade ${c.inspectedGrade}` : ''}
+                    </p>
+                  )}
                 </div>
 
                 <span

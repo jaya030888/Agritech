@@ -197,6 +197,7 @@ export const marketplaceRepository = {
       transportRatePerKmPerQuintal: buyerReq.transportRatePerKmPerQuintal,
       requestType,
       status: requestType === 'sample' ? 'sample_requested' : 'visit_scheduled',
+      aiEstimate: { ...listing.aiPreGrade },
       updatedAt: new Date().toISOString(),
       offlineQueued: !isOnline,
       isSeeded: false,

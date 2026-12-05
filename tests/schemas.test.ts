@@ -1,23 +1,26 @@
 import { expect, test } from 'vitest';
 import {
-  AIPreGradeResponseSchema,
   BuyerRequirementInputSchema,
   FarmerListingInputSchema,
+  GradeApiResponseSchema,
 } from '../src/schemas/marketplaceSchemas';
 
-test('AIPreGradeResponseSchema rejects malformed AI output and accepts valid output', () => {
-  const valid = AIPreGradeResponseSchema.safeParse({
-    primaryGrade: 'A',
-    gradeRange: 'Grade A–B',
-    confidence: 82,
+test('GradeApiResponseSchema rejects malformed AI output and accepts valid output', () => {
+  const valid = GradeApiResponseSchema.safeParse({
+    grade_range: ['B', 'A'],
+    confidence: 'medium',
     reasons: ['Moisture <= 14%', 'Low broken grains'],
+    photo_quality: 'good',
+    needs_retake: false,
   });
   expect(valid.success).toBe(true);
 
-  const invalid = AIPreGradeResponseSchema.safeParse({
-    primaryGrade: 'Z',
-    confidence: 150,
+  const invalid = GradeApiResponseSchema.safeParse({
+    grade_range: ['Z'],
+    confidence: 'high',
     reasons: [],
+    photo_quality: 'good',
+    needs_retake: false,
   });
   expect(invalid.success).toBe(false);
 });
