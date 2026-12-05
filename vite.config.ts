@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'offline.html'],
       manifest: {
         id: '/',
-        name: 'MandiFair Bihar — Grade-Priced Crop Marketplace',
+        name: 'MandiFair',
         short_name: 'MandiFair',
         description:
           'Offline-first, bilingual transparent grade-to-price crop marketplace for Bihar farmers and FPOs.',

@@ -2,7 +2,7 @@ import type { Language } from '../types';
 
 export const translations: Record<Language, Record<string, string>> = {
   en: {
-    appName: 'MandiFair Bihar',
+    appName: 'MandiFair',
     appTagline: 'Net-Payout Ranking & Pre-Agreed Grade-Price Contracts',
     heroBadge: 'Hero Rule: Net Payout Ranking + Grade Prices Locked Before Inspection',
     heroDesc:
@@ -106,7 +106,7 @@ export const translations: Record<Language, Record<string, string>> = {
     totalValue: 'Total Net Payout',
   },
   hi: {
-    appName: 'मंडीफेयर बिहार (MandiFair)',
+    appName: 'मंडीफेयर (MandiFair)',
     appTagline: 'शुद्ध भुगतान (Net Payout) रैंकिंग और पूर्व-तय ग्रेड-मूल्य अनुबंध',
     heroBadge: 'मुख्य नियम: जांच से पहले ग्रेड का दाम तय + शुद्ध भुगतान तुलना',
     heroDesc:
