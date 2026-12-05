@@ -138,6 +138,7 @@ export const SellTab: React.FC<SellTabProps> = ({
       }
     } catch {
       setIsEvaluatingAI(false);
+      setSavedNotice('Could not read that photo. You can try another image or continue without a photo.');
     }
   };
 

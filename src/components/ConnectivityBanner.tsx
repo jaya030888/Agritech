@@ -43,6 +43,15 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
+  useEffect(() => {
+    if (!showAndroidHelp) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAndroidHelp(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAndroidHelp]);
+
   const handleInstallClick = async () => {
     if (installPrompt) {
       await installPrompt.prompt();
@@ -132,16 +141,25 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
       </div>
 
       {showAndroidHelp && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="android-install-title"
+        >
           <div className="bg-[#FAF8F4] border border-[#E2DDD2] rounded-lg max-w-sm w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xl font-semibold text-[#1A1D1B] flex items-center gap-2">
+              <h3
+                id="android-install-title"
+                className="text-xl font-semibold text-[#1A1D1B] flex items-center gap-2"
+              >
                 <Smartphone className="w-5 h-5 text-[#143D2B]" />
                 Install on Android
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAndroidHelp(false)}
+                aria-label="Close install instructions"
                 className="p-1 text-[#5A5E59] hover:text-[#1A1D1B] cursor-pointer"
               >
                 <X className="w-4 h-4" />
