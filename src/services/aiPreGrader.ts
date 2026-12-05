@@ -82,7 +82,8 @@ export async function generateAIPreGrade(params: {
   photoDataUrl?: string;
   endpointUrl?: string;
 }): Promise<AIPreGrade> {
-  const { crop, checklist, photoDataUrl, endpointUrl = '/api/grade' } = params;
+  const baseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || '';
+  const { crop, checklist, photoDataUrl, endpointUrl = `${baseUrl}/api/grade` } = params;
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     return runOfflineChecklistPreGrade(
