@@ -11,18 +11,18 @@ export const GradeScheduleBar: React.FC<GradeScheduleBarProps> = ({
   floorPrice,
 }) => {
   return (
-    <div className="grid grid-cols-3 gap-4 py-2.5 border-y border-[#E2DDD2] text-sm">
-      <div>
-        <div className="text-xs text-[#5A5E59]">Grade A</div>
-        <div className="font-semibold text-[#143D2B]">₹{gradePrices.A}/Q</div>
+    <div className="grid grid-cols-3 gap-2">
+      <div className="rounded-xl bg-[#EDF2EE] px-3 py-3">
+        <div className="text-sm text-[#3E433C]">Grade A</div>
+        <div className="money text-xl font-semibold text-[#143D2B]">₹{gradePrices.A}</div>
       </div>
-      <div>
-        <div className="text-xs text-[#5A5E59]">Grade B</div>
-        <div className="font-medium text-[#1A1D1B]">₹{gradePrices.B}/Q</div>
+      <div className="rounded-xl bg-[#F4F1EA] px-3 py-3">
+        <div className="text-sm text-[#3E433C]">Grade B</div>
+        <div className="money text-xl font-semibold text-[#1A1D1B]">₹{gradePrices.B}</div>
       </div>
-      <div>
-        <div className="text-xs text-[#5A5E59]">Floor</div>
-        <div className="font-medium text-[#8C2D19]">₹{floorPrice}/Q</div>
+      <div className="rounded-xl bg-[#FDF6F5] px-3 py-3">
+        <div className="text-sm text-[#3E433C]">Floor</div>
+        <div className="money text-xl font-semibold text-[#8C2D19]">₹{floorPrice}</div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { Languages, LogIn, LogOut, Plane, Sprout } from 'lucide-react';
+import { Handshake, House, Languages, LogIn, LogOut, Plane, Sprout, Store } from 'lucide-react';
 import { AuthView } from './components/AuthView';
 import { ConnectivityBanner } from './components/ConnectivityBanner';
 import { LandingSection } from './components/LandingSection';
@@ -53,6 +53,7 @@ export function App() {
   } = useMarketplaceSync();
 
   const t = translations[lang];
+  const hi = lang === 'hi';
 
   const handleAuthSuccess = (user: AuthUser) => {
     setCurrentUser(user);
@@ -67,30 +68,36 @@ export function App() {
     setActiveTab('overview');
   };
 
-  const navItems: { key: TabKey; label: string }[] = [
-    { key: 'overview', label: lang === 'hi' ? 'परिचय' : 'Overview' },
-    { key: 'sell', label: lang === 'hi' ? 'किसान बिक्री' : 'Farmer Dashboard' },
-    { key: 'buy', label: lang === 'hi' ? 'बाज़ार मांग' : 'Marketplace' },
-    { key: 'contracts', label: `${lang === 'hi' ? 'सौदे' : 'Contracts'} (${contracts.length})` },
-    { key: 'research', label: lang === 'hi' ? 'शोध और सीमाएँ' : 'Research' },
+  const navItems: { key: TabKey; label: string; icon: typeof House }[] = [
+    { key: 'overview', label: hi ? 'घर' : 'Home', icon: House },
+    { key: 'sell', label: hi ? 'बेचें' : 'Sell', icon: Sprout },
+    { key: 'buy', label: hi ? 'खरीदें' : 'Buy', icon: Store },
+    {
+      key: 'contracts',
+      label: hi ? 'सौदे' : 'Deals',
+      icon: Handshake,
+    },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1A1D1B]">
-      <header className="bg-[#FAF8F4] border-b border-[#E2DDD2] sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col bg-[#F4F1EA] text-[#1A1D1B] pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
+      <header className="bg-[#F4F1EA]/95 backdrop-blur border-b border-[#D9D3C7] sticky top-0 z-30">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="flex items-center gap-2 text-left min-h-12 cursor-pointer"
           >
-            <Sprout className="w-5 h-5 text-[#143D2B]" />
-            <span className="font-editorial text-xl font-medium text-[#1A1D1B]">
-              {t.appName}
+            <span className="grid place-items-center w-9 h-9 rounded-xl bg-[#143D2B] text-white">
+              <Sprout className="w-5 h-5" />
+            </span>
+            <span className="leading-tight">
+              <span className="block font-semibold text-base text-[#1A1D1B]">MandiFair</span>
+              <span className="block text-xs text-[#5C624F]">{hi ? 'बिहार मंडी' : 'Bihar mandi'}</span>
             </span>
           </button>
 
-          <nav className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+          <nav className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
               <button
                 key={item.key}
@@ -99,75 +106,74 @@ export function App() {
                   setRoleNotice(null);
                   setActiveTab(item.key);
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap transition cursor-pointer ${activeTab === item.key
-                    ? 'bg-[#143D2B] text-white font-medium'
-                    : 'text-[#5A5E59] hover:text-[#1A1D1B] hover:bg-[#F2EFE7]'
-                  }`}
+                className={`px-3.5 py-2 rounded-xl text-sm cursor-pointer ${
+                  activeTab === item.key
+                    ? 'bg-[#143D2B] text-white font-semibold'
+                    : 'text-[#1A1D1B] hover:bg-[#E7E2D6]'
+                }`}
               >
                 {item.label}
+                {item.key === 'contracts' ? ` (${contracts.length})` : ''}
               </button>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            {currentUser ? (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-[#5A5E59] hidden md:inline">
-                  {currentUser.fullName}{' '}
-                  <strong className="text-[#143D2B] capitalize">({currentUser.role})</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#E2DDD2] text-xs text-[#5A5E59] hover:bg-[#F2EFE7] cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('login')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-[#143D2B] text-[#143D2B] hover:bg-[#F2EFE7] text-xs font-medium cursor-pointer"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('signup')}
-                  className="px-3 py-1.5 rounded-md bg-[#143D2B] text-white hover:bg-[#0E2C1F] text-xs font-medium cursor-pointer"
-                >
-                  Sign Up
-                </button>
-              </div>
-            )}
-
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setSimulatedOffline((prev) => !prev)}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs border transition cursor-pointer ${simulatedOffline
-                  ? 'border-[#8C2D19] bg-[#FDF6F5] text-[#8C2D19] font-medium'
-                  : 'border-[#E2DDD2] text-[#5A5E59] hover:bg-[#F2EFE7]'
-                }`}
-              title="Simulate airplane mode for live offline demo"
+              className={`grid place-items-center w-11 h-11 rounded-xl border cursor-pointer ${
+                simulatedOffline
+                  ? 'border-[#8C2D19] bg-[#FDF6F5] text-[#8C2D19]'
+                  : 'border-[#D9D3C7] text-[#3E433C] bg-white'
+              }`}
+              aria-label={t.demoOfflineBtn}
+              title={t.demoOfflineBtn}
             >
-              <Plane className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t.demoOfflineBtn}</span>
+              <Plane className="w-5 h-5" />
             </button>
 
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E2DDD2] text-[#1A1D1B] hover:bg-[#F2EFE7] text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-11 px-3 rounded-xl border border-[#143D2B] bg-white text-[#143D2B] text-sm font-semibold cursor-pointer"
+              aria-label={hi ? 'Switch to English' : 'हिन्दी में देखें'}
             >
-              <Languages className="w-3.5 h-3.5" />
-              {lang === 'en' ? 'हिन्दी' : 'EN'}
+              <Languages className="w-4 h-4" />
+              {hi ? 'EN' : 'हिन्दी'}
             </button>
+
+            {currentUser ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 h-11 px-3 rounded-xl border border-[#D9D3C7] bg-white text-sm font-medium text-[#1A1D1B] cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">{hi ? 'बाहर' : 'Log out'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveTab('login')}
+                className="inline-flex items-center gap-1.5 h-11 px-3 rounded-xl bg-[#143D2B] text-white text-sm font-semibold cursor-pointer"
+                aria-label={hi ? 'लॉगिन' : 'Log in'}
+              >
+                <LogIn className="w-4 h-4" />
+                <span className="hidden sm:inline">{hi ? 'लॉगिन' : 'Log in'}</span>
+              </button>
+            )}
           </div>
         </div>
+        {currentUser && (
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-2 -mt-1 text-sm text-[#3E433C]">
+            {currentUser.fullName}
+            <span className="font-semibold text-[#143D2B]">
+              {' '}
+              · {currentUser.role === 'buyer' ? (hi ? 'खरीदार' : 'Buyer') : hi ? 'किसान' : 'Farmer'}
+            </span>
+          </div>
+        )}
       </header>
 
       <ConnectivityBanner
@@ -179,23 +185,27 @@ export function App() {
       />
 
       {roleNotice && (
-        <div className="bg-[#FDF6F5] border-b border-[#C59B95] px-4 py-2 text-xs text-[#6B2D26]">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div className="bg-[#FDF6F5] border-b border-[#C59B95] px-4 py-3 text-sm text-[#6B2D26]">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
             <span>{roleNotice}</span>
             <button
               type="button"
               onClick={() => setActiveTab('login')}
-              className="font-medium underline cursor-pointer"
+              className="shrink-0 min-h-11 px-3 rounded-xl bg-white border border-[#C59B95] font-semibold cursor-pointer"
             >
-              Switch account
+              {hi ? 'खाता बदलें' : 'Switch account'}
             </button>
           </div>
         </div>
       )}
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
         <Suspense
-          fallback={<div className="py-12 text-center text-sm text-[#5A5E59]">Loading...</div>}
+          fallback={
+            <div className="py-16 text-center text-base text-[#3E433C]">
+              {hi ? 'लोड हो रहा है...' : 'Loading...'}
+            </div>
+          }
         >
           {activeTab === 'overview' && (
             <LandingSection
@@ -203,17 +213,19 @@ export function App() {
               onGoToFarmer={() => setActiveTab('sell')}
               onGoToBuyer={() => setActiveTab('buy')}
               onGoToContracts={() => setActiveTab('contracts')}
+              onGoToResearch={() => setActiveTab('research')}
             />
           )}
           {activeTab === 'login' && (
-            <AuthView initialMode="login" onAuthSuccess={handleAuthSuccess} />
+            <AuthView lang={lang} initialMode="login" onAuthSuccess={handleAuthSuccess} />
           )}
           {activeTab === 'signup' && (
-            <AuthView initialMode="signup" onAuthSuccess={handleAuthSuccess} />
+            <AuthView lang={lang} initialMode="signup" onAuthSuccess={handleAuthSuccess} />
           )}
           {activeTab === 'sell' && (
             <SellTab
               t={t}
+              lang={lang}
               listings={listings}
               buyerRequirements={buyerRequirements}
               pendingPhotos={pendingPhotos}
@@ -222,7 +234,9 @@ export function App() {
               onSaveListing={async (listing, isDraft, photoPayload) => {
                 if (currentUser && !canPerformAction(currentUser, 'create_listing')) {
                   setRoleNotice(
-                    'Signed in as Buyer. Switch to a Farmer account (or Demo Farmer) to post crop listings.',
+                    hi
+                      ? 'आप खरीदार खाते से अंदर हैं। फसल डालने के लिए किसान खाता खोलें।'
+                      : 'You are signed in as a buyer. Open a farmer account to post a crop.',
                   );
                   return;
                 }
@@ -238,11 +252,14 @@ export function App() {
           {activeTab === 'buy' && (
             <BuyerTab
               t={t}
+              lang={lang}
               requirements={buyerRequirements}
               onAddRequirement={async (req) => {
                 if (currentUser && !canPerformAction(currentUser, 'create_buyer_offer')) {
                   setRoleNotice(
-                    'Signed in as Farmer. Switch to a Buyer account (or Demo Buyer) to publish buyer offers.',
+                    hi
+                      ? 'आप किसान खाते से अंदर हैं। दाम लगाने के लिए खरीदार खाता खोलें।'
+                      : 'You are signed in as a farmer. Open a buyer account to post a price.',
                   );
                   return;
                 }
@@ -253,11 +270,14 @@ export function App() {
           {activeTab === 'contracts' && (
             <ContractsTab
               t={t}
+              lang={lang}
               contracts={contracts}
               onRecordInspection={async (id, grade, notes) => {
                 if (currentUser && !canPerformAction(currentUser, 'record_inspection')) {
                   setRoleNotice(
-                    'Only Buyer accounts can record physical inspection grades.',
+                    hi
+                      ? 'जांच का ग्रेड सिर्फ खरीदार लिख सकता है।'
+                      : 'Only a buyer account can record the inspected grade.',
                   );
                   return;
                 }
@@ -265,14 +285,22 @@ export function App() {
               }}
               onAcceptContract={async (id) => {
                 if (currentUser && !canPerformAction(currentUser, 'accept_or_dispute')) {
-                  setRoleNotice('Only Farmer accounts can accept or dispute inspected deals.');
+                  setRoleNotice(
+                    hi
+                      ? 'सौदा मानना या अस्वीकार करना सिर्फ किसान कर सकता है।'
+                      : 'Only a farmer account can accept or dispute a deal.',
+                  );
                   return;
                 }
                 await acceptContract(id);
               }}
               onDisputeContract={async (id, reason) => {
                 if (currentUser && !canPerformAction(currentUser, 'accept_or_dispute')) {
-                  setRoleNotice('Only Farmer accounts can accept or dispute inspected deals.');
+                  setRoleNotice(
+                    hi
+                      ? 'सौदा मानना या अस्वीकार करना सिर्फ किसान कर सकता है।'
+                      : 'Only a farmer account can accept or dispute a deal.',
+                  );
                   return;
                 }
                 await disputeContract(id, reason);
@@ -283,15 +311,54 @@ export function App() {
         </Suspense>
       </main>
 
-      <footer className="border-t border-[#E2DDD2] bg-[#FAF8F4] py-6 px-4 sm:px-6 text-xs text-[#5A5E59]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <footer className="border-t border-[#D9D3C7] py-5 px-4 sm:px-6 text-sm text-[#3E433C]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <span>
-            <strong className="font-medium text-[#1A1D1B]">MandiFair Bihar</strong> · Demo Data —
-            For demonstration purposes only · AI assists, humans decide.
+            <strong className="font-semibold text-[#1A1D1B]">MandiFair Bihar</strong>
+            {' · '}
+            {hi ? 'डेमो आंकड़े, सिर्फ प्रदर्शन के लिए।' : 'Demo numbers, for demonstration only.'}
           </span>
-          <span>PromptWars x Quad Patna · Offline-First PWA</span>
+          <button
+            type="button"
+            onClick={() => setActiveTab('research')}
+            className="text-left font-semibold text-[#143D2B] underline underline-offset-4 cursor-pointer min-h-11"
+          >
+            {hi ? 'शोध और सीमाएँ' : 'Research and limits'}
+          </button>
         </div>
       </footer>
+
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#D9D3C7] bg-white"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        aria-label={hi ? 'मुख्य मेनू' : 'Main menu'}
+      >
+        <div className="grid grid-cols-4">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const selected = activeTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setRoleNotice(null);
+                  setActiveTab(item.key);
+                }}
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-semibold cursor-pointer ${
+                  selected ? 'text-[#143D2B]' : 'text-[#5C624F]'
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${selected ? 'stroke-[2.5]' : ''}`} />
+                <span>
+                  {item.label}
+                  {item.key === 'contracts' ? ` ${contracts.length}` : ''}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

@@ -1,47 +1,87 @@
-# What Is Done — MandiFair Bihar
+# WHAT IS DONE
 
 > **Snapshot Date:** 5 December 2026  
 > **Event:** PromptWars x Quad Patna (Hack2Skill — AgriTech Bihar)
 
----
+## 1. Project Overview
+- **Purpose:** Help small farmers and FPOs in Bihar compare buyer offers by **estimated net payout**, understand quality criteria, and lock grade-to-price rules before inspection.
+- **Problem:** Weak local price discovery after Bihar's 2006 APMC repeal, e-NAM assaying credibility gaps, post-inspection price renegotiation, and patchy rural internet on basic Android smartphones.
+- **Current Architecture:** React 19 + TypeScript + Vite 8 PWA (`src/`) + Dexie.js IndexedDB (`src/db/mandifairDb.ts`) + Vercel Serverless AI function (`api/grade.js`) + prepared Render PostgreSQL schema (`db/migrations/001_initial_schema.sql`).
+- **Technology Stack:** React 19, TypeScript (`strict: true`), Vite 8, Tailwind CSS v4, `vite-plugin-pwa` (Workbox), `dexie`, `zod`, `lucide-react`, `vitest`.
 
-## 1. Core Marketplace & Selling Features
-- **Net Payout Comparison (Offline Arithmetic):** Ranks buyer offers by what the farmer actually receives after transport (`distance × ₹2.5/km/Q`), mandi/weighing fees (`%`), and payment-delay credit cost (`0%`, `1.5%`, `3%`), with Green / Amber / Red signals (`src/services/matching.ts`, `src/components/SellTab.tsx`).
-- **Pre-Agreed Grade-to-Price Contracts:** Buyers lock Grade A, Grade B, and Floor prices plus a Floor quality rule *before* inspection (`src/components/BuyerTab.tsx`).
-- **Inspection, Auto-Pricing & Accept/Dispute:** Buyer records the inspected grade, net payout auto-computes from the locked contract, and the seller accepts or disputes with a saved record and 6-stage status trail (`src/components/ContractsTab.tsx`).
-- **Shared Reference Price Panel:** Shows sample MSP and Bihar market ranges with source, "as of" date, and `Sample Data` labels (`src/data/seedData.ts`).
-- **AI Pre-Grade Estimate (`AI assists, humans decide`):** Optional Gemini Vision + checklist pre-screen labelled *"AI estimate, confirm at inspection"* with grade range, confidence %, reasons, manual skip, and `8000 ms` timeout fallback (`src/services/aiPreGrader.ts`).
+## 2. Completed Features
 
-## 2. Offline-First PWA & Low-Bandwidth Support
-- **Installable PWA:** `vite-plugin-pwa` with `manifest.webmanifest`, Workbox precaching (`dist/sw.js`), `public/offline.html` fallback, and Android Chrome install instructions (`vite.config.ts`, `src/components/ConnectivityBanner.tsx`).
-- **IndexedDB Persistence (Dexie.js):** Stores listings, drafts, buyer requirements, contracts, reference prices, pending photos, and an idempotent `syncQueue` (`src/db/mandifairDb.ts`, `src/repositories/marketplaceRepository.ts`).
-- **Deferred Photo Uploads:** Resizes photos to `<= 1000 px`, compresses to WebP/JPEG, deduplicates via `photoHash`, tracks upload progress, and supports manual retry (`src/services/imageCompress.ts`).
-- **Sync & Conflict Protection:** 5-state connectivity banner (`ONLINE`, `OFFLINE`, `SYNC_PENDING`, `SYNCING`, `SYNCED`), `HEAD` reachability probe, exponential backoff, and `mergeContractSafely` so `accepted` or `disputed` deals are never silently overwritten (`src/services/syncEngine.ts`).
+### Authentication
+- **Login & Signup (`src/components/AuthView.tsx`, `src/services/authService.ts`):** Email/password validation (`LoginSchema`, `SignupSchema`), password visibility toggle, Remember Me (`localStorage` vs `sessionStorage`), password strength indicator (`Weak`/`Fair`/`Strong`), and role selection (`farmer` vs `buyer`).
+- **Sessions & Roles:** `canPerformAction()` enforces farmer vs buyer role checks in `src/App.tsx`. *(Limitation: in this static PWA build without a live backend auth server, accounts and sessions are stored locally in the browser using `SHA-256` hashes.)*
+- **Demo Accounts:** Visible on the Login page under *"Want to explore? Try the demo"* with Copy & Fill buttons (`farmer.demo@mandifair.in` / `FarmerDemo#2026` and `buyer.demo@mandifair.in` / `BuyerDemo#2026`).
 
-## 3. Authentication, Roles & Demo Accounts
-- **Login & Signup (`src/components/AuthView.tsx`, `src/services/authService.ts`):** Email/password validation (Zod), `SHA-256` password hashing, visibility toggle, Remember Me, password strength meter, and role selection (`Farmer` vs `Buyer`).
-- **Demo Credentials Box on Login:**
-  - **Farmer Demo:** `farmer.demo@mandifair.in` / `FarmerDemo#2026`
-  - **Buyer Demo:** `buyer.demo@mandifair.in` / `BuyerDemo#2026`
-  - Includes Copy buttons and a `Fill demo credentials` button.
-- **Role-Based Guards:** Enforces farmer vs buyer permissions for listing creation, buyer offer publishing, inspection recording, and deal acceptance/dispute (`canPerformAction` in `src/App.tsx`).
+### Farmer Features
+- **4-Step Crop Listing Wizard (`src/components/SellTab.tsx`):** Crop icon picker -> Quantity & expected price + harvest date -> District & village -> Optional compressed photo, moisture/broken checklist, or manual grade skip.
+- **Offer Comparison & Net Payout (`src/services/matching.ts`):** Ranks buyer offers by `netPayoutPerQuintal` after transport (`distance × ₹2.5/km/Q`), mandi fee `%`, and credit-delay cost `%`, with Green/Amber/Red signals.
+- **Offline Drafts & Sync Status:** `Save Draft Offline` persists drafts in IndexedDB across reloads.
 
-## 4. UI / UX & Editorial Redesign
-- **Design System:** Warm off-white (`#FAF8F4` / `#F2EFE7`), deep forest green (`#143D2B`), muted earth (`#8C6D46`), `Newsreader` + `DM Sans` + `Noto Sans Devanagari` (`src/index.css`, `index.html`).
-- **Landing Overview:** Hero with lightweight SVG illustration (`public/hero-field.svg`), 3-step `How It Works`, live Headline vs. Net Payout comparison table, and Trust & Transparency section (`src/components/LandingSection.tsx`).
-- **Trust & Safety:** KVK agronomy notice, listing/buyer validation warnings (`WarningBanner`), phone numbers masked until both sides accept, and `Demo Data — For demonstration purposes only.` labels.
-- **Bilingual Toggle:** English default with Hindi (`हिन्दी`) toggle (`src/i18n/translations.ts`).
+### Buyer Features
+- **Procurement Requirements (`src/components/BuyerTab.tsx`):** Buyers publish crop, quantity range, distance, payment terms, mandi fee %, Grade A/B prices, and Floor price + quality rule.
+- **Inspection & Deal Management (`src/components/ContractsTab.tsx`):** Buyers record inspected grade (`A`, `B`, `Below Floor`); system auto-computes headline & net payout from the locked schedule; sellers accept or dispute with a saved record.
 
-## 5. Engineering Quality, Docs & Verification
-- **Architecture:** Modular separation (`schemas/`, `repositories/`, `hooks/`, `services/`, `components/ui/`), strict TypeScript (`"strict": true` in `tsconfig.app.json`), `.env.example`, `.gitignore` updated for `.env`, `LICENSE` (MIT), and Git initialized (commit `7cb1de9`).
-- **Verified Checks:**
-  - `npx tsc --noEmit -p tsconfig.app.json` — **Passed (`0` errors)**
-  - `npx vitest run` — **Passed (`3` test files, `12` tests)** (`tests/offlineAndSync.test.ts`, `tests/schemas.test.ts`, `tests/authAndPermissions.test.ts`)
-  - `npm run build` — **Passed (`417 ms`)**, generated `dist/sw.js`, `dist/manifest.webmanifest`, and 18 precached entries (`557.67 KiB`).
-- **Documentation Created:** `README.md`, `ARCHITECTURE.md`, `USER_FLOW.md`, `NET_PAYOUT_AND_GRADE_LOGIC.md`, `AI_USAGE.md`, `DATA_SOURCES.md`, `LIMITATIONS.md`, `BUSINESS_MODEL.md`, `COMPETITOR_ANALYSIS.md`, `ROADMAP.md`, `TESTING.md`, `DEMO_SCRIPT.md`, `LINKEDIN_POST.md`, `SUBMISSION_CHECKLIST.md`, `CHANGELOG.md`, and `WHAT_IS_DONE.md`.
+### Marketplace
+- **Discovery & Transparency:** Paginated offer comparison, bundled sample reference prices (`src/data/seedData.ts`) with source & "as of" date, and phone numbers masked until both sides accept (`maskPhone()`).
 
-## 6. Still Remaining (Manual Before 2:00 PM)
-- Push local Git repo to a **public** GitHub repository and fill `[ADD REPO URL]`.
-- Deploy `dist/` to Vercel / Netlify / Cloudflare Pages and fill `[ADD DEPLOY URL]`.
-- Smoke-test the deployed URL in a private browser window (`360 px` mobile view, login/demo accounts, Airplane Mode sync, Hindi toggle).
-- Publish LinkedIn post and submit all 3 links on Hack2Skill before **2:00 PM**.
+### AI Features
+- **Serverless Preliminary Pre-Grade (`api/grade.js`, `src/services/aiPreGrader.ts`):** Calls `POST /api/grade` with `{ imageBase64, mimeType, checklist }` (zero personal data). Labelled `"AI estimate, confirm at inspection"`, pre-fills grade + rule price, flags overrides/mismatches, shows retake warnings for poor photos, and falls back to `runOfflineChecklistPreGrade()` on error/timeout/offline.
+
+### Offline Capabilities
+- **PWA & IndexedDB:** Workbox precaching (`dist/sw.js`), `public/offline.html` fallback, Android install guide (`ConnectivityBanner.tsx`), Dexie stores (`listings`, `buyerRequirements`, `contracts`, `referencePrices`, `pendingPhotos`, `syncQueue`), WebP/JPEG compression (`<= 1000 px`), `photoHash` deduplication, idempotent `operationId` queue, exponential backoff (`computeBackoffMs`), and conflict protection (`mergeContractSafely`).
+
+## 3. UI/UX Improvements
+- **Design System (`src/index.css`, `index.html`):** Warm off-white (`#FAF8F4` / `#F2EFE7`), deep forest green (`#143D2B`), muted earth (`#8C6D46`), `Newsreader` headings + `DM Sans` UI + `Noto Sans Devanagari` Hindi.
+- **Landing Page (`src/components/LandingSection.tsx`):** Headline `"Know what your crop is actually worth before you sell."`, Farmer & Buyer entry cards, 3-step `How It Works`, live Headline vs. Net Payout preview, and Trust & Transparency section.
+- **Mobile & Bilingual:** Mobile-first layout, large touch targets, English default with Hindi toggle (`src/i18n/translations.ts`).
+
+## 4. Backend and Database
+- **Implemented:** `api/grade.js` (Vercel serverless function with `POST`-only guard, `2 MB` payload limit, `15 req/min` IP rate limit, `15s` timeout, schema validation, and optional `/reference_photos` few-shot support).
+- **Configured / Prepared (Not Yet Connected to Live DB):** `db/migrations/001_initial_schema.sql` (6 PostgreSQL tables with indexes and `is_demo` flags) and `db/seed.sql` (idempotent `ON CONFLICT DO NOTHING` reference price seed). No Express server exists; no live Render PostgreSQL instance is connected yet.
+
+## 5. Engineering Quality
+- Modular separation: `schemas/` (`marketplaceSchemas.ts`), `repositories/` (`marketplaceRepository.ts` with atomic Dexie transactions), `hooks/` (`useMarketplaceSync.ts`), `services/`, and reusable UI primitives (`WarningBanner.tsx`, `GradeScheduleBar.tsx`).
+- Strict TypeScript (`"strict": true`), zero `any` types, `.env` in `.gitignore`, `.env.example`, and `LICENSE` (MIT).
+
+## 6. Deployment Status
+- **Frontend:** **Implemented & Built** (`dist/` ready for Vercel) — **Not yet deployed** to a live URL.
+- **Backend AI (`api/grade.js`):** **Implemented** — **Not yet verified on live Vercel** (requires `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel env vars; local `.env` currently has `VITE_GEMINI_API_KEY` instead of `GEMINI_API_KEY`).
+- **Database (Render PostgreSQL):** **SQL Schema & Seed Prepared** (`db/`) — **Not yet provisioned/deployed**.
+
+## 7. Testing Report
+- **TypeScript (`npx tsc --noEmit -p tsconfig.app.json`):** **Passed** (`0` errors).
+- **Unit Tests (`npx vitest run`):** **Passed** (`4` files, `15` tests — net payout, conflict protection, backoff, photo hash, Zod schemas, auth/role guards, `api/grade.js` validation, and fallback).
+- **Production Build (`npm run build`):** **Passed** (`dist/sw.js` + `dist/manifest.webmanifest` generated).
+- **Secret Scan (`dist/`, `src/`, git history):** **Passed** (no API keys in bundle or repo).
+- **Eval Script (`node scripts/eval-grade.mjs`):** **Ran cleanly** (`No /test_photos folder found — accuracy not yet measured.`).
+- **Lint (`npm run lint` / `oxlint`):** **Blocked** (Windows Application Control blocked `oxlint` native `.node` binary).
+- **Live Browser / E2E / Mobile `360 px` / Lighthouse / Live Gemini Call:** **Not run** in this terminal session.
+
+## 8. Demo Data
+- **Accounts:** Farmer (`farmer.demo@mandifair.in` / `FarmerDemo#2026`), Buyer (`buyer.demo@mandifair.in` / `BuyerDemo#2026`).
+- **Seed & Reset:** Seeded once into IndexedDB on startup (`marketplaceRepository.seedIfEmpty()`); reset by clearing site storage (`IndexedDB` + `localStorage`).
+- **Disclaimer:** All sample listings, offers, and reference prices are clearly labelled *Demo Data — For demonstration purposes only.*
+
+## 9. Known Limitations
+- Seeded sample data only; no live Agmarknet feed, payments, or logistics.
+- Auth and marketplace sync run locally in the browser until connected to a live backend + PostgreSQL instance.
+- AI field accuracy is **not yet measured**; physical inspection decides final grade.
+- Some secondary UI strings remain English-only when Hindi is toggled.
+
+## 10. Remaining Tasks
+
+### Critical (Before 2:00 PM)
+1. Rename `VITE_GEMINI_API_KEY` -> `GEMINI_API_KEY` and add `GEMINI_MODEL=gemini-2.5-flash` in `.env` and Vercel Environment Variables.
+2. Push to a public GitHub repo and deploy on Vercel.
+3. Smoke-test the live Vercel URL in a private browser window (`360 px` mobile, login/demo accounts, Airplane Mode sync, and 1 real photo upload to `/api/grade`).
+
+### High Priority (Post-Hackathon)
+- Provision Render PostgreSQL, apply `db/migrations/001_initial_schema.sql`, and connect `VITE_SYNC_ENDPOINT` with server-side JWT/session auth.
+- Complete full Hindi translation coverage and run Lighthouse + E2E Playwright tests.
+
+### Medium Priority & Future Roadmap
+- Live Agmarknet feed, FPO/expert AI accuracy testing (`/test_photos`), ratings, payment escrow, logistics partners, Bhojpuri/Maithili, and WhatsApp/IVR access.

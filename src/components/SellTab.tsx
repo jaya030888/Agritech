@@ -21,12 +21,14 @@ import type {
   BuyerRequirement,
   CropType,
   FarmerListing,
+  Language,
   PendingPhoto,
   QualityChecklist,
 } from '../types';
 
 interface SellTabProps {
   t: Record<string, string>;
+  lang: Language;
   listings: FarmerListing[];
   buyerRequirements: BuyerRequirement[];
   pendingPhotos: PendingPhoto[];
@@ -67,6 +69,7 @@ const BIHAR_VILLAGES: Record<string, string[]> = {
 
 export const SellTab: React.FC<SellTabProps> = ({
   t,
+  lang,
   listings,
   buyerRequirements,
   pendingPhotos,
@@ -194,10 +197,16 @@ export const SellTab: React.FC<SellTabProps> = ({
       setSelectedListingId(newListing.id);
       setSavedNotice(
         asDraft
-          ? 'Draft saved on this phone (IndexedDB).'
+          ? lang === 'hi'
+            ? 'ड्राफ्ट इस फ़ोन में सहेज लिया गया।'
+            : 'Draft saved on this phone.'
           : isOnline
-            ? 'Listing saved and synced.'
-            : 'Your listing is saved on this phone. Will send when network returns.',
+            ? lang === 'hi'
+              ? 'फसल सहेज ली गई। नीचे सबसे अच्छा दाम देखें।'
+              : 'Crop saved. The best price is below.'
+            : lang === 'hi'
+              ? 'फसल इस फ़ोन में है। नेटवर्क आने पर भेज दी जाएगी।'
+              : 'Saved on this phone. It will send when the network returns.',
       );
       setPhotoPayload(undefined);
       setStep(0);
@@ -224,384 +233,425 @@ export const SellTab: React.FC<SellTabProps> = ({
         hour: '2-digit',
         minute: '2-digit',
       })
-    : 'Seeded';
+    : 'just now';
+
+  const hi = lang === 'hi';
+  const cropName = (value: CropType) =>
+    hi ? (value === 'Paddy' ? 'धान' : value === 'Wheat' ? 'गेहूँ' : 'मक्का') : value;
+  const stepLabels = hi
+    ? ['फसल', 'मात्रा', 'जगह', 'फोटो']
+    : ['Crop', 'Quantity', 'Place', 'Photo'];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      {/* Left Column: 4-Step Farmer Listing Wizard */}
-      <div className="lg:col-span-5 bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-7 flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#E2DDD2]">
-            <span className="text-xs tracking-[0.1em] uppercase text-[#8C6D46] font-medium">
-              Post Crop Listing
-            </span>
-            <div className="flex items-center gap-1.5" aria-label="Step progress">
-              {[0, 1, 2, 3].map((idx) => (
+    <div className="space-y-6">
+      {bestMatch && activeListing && (
+        <section className="rounded-2xl bg-[#143D2B] text-white p-5 sm:p-6 space-y-4">
+          <div>
+            <p className="text-sm font-semibold text-[#D7E6DC]">
+              {hi ? 'अभी सबसे अच्छा दाम' : 'Best money right now'} · {cropName(activeListing.crop)} ·{' '}
+              {activeListing.quantityQuintals} {hi ? 'क्विंटल' : 'quintals'}
+            </p>
+            <p className="money text-4xl sm:text-5xl font-semibold mt-1">
+              ₹{bestMatch.payout.netPayoutPerQuintal.toLocaleString('en-IN')}
+            </p>
+            <p className="text-lg text-[#E7F0EA]">
+              {hi ? 'प्रति क्विंटल, हाथ में' : 'per quintal, in your hand'}
+            </p>
+            <p className="mt-2 text-base text-[#D7E6DC]">
+              {bestMatch.buyerReq.buyerName} · {bestMatch.buyerReq.distanceKm} km ·{' '}
+              {bestMatch.buyerReq.paymentTerms}
+            </p>
+            <p className="mt-2 text-base font-semibold">
+              {hi ? 'पूरे लॉट पर' : 'For the full lot'}: ₹
+              {bestMatch.payout.totalNetPayout.toLocaleString('en-IN')}
+            </p>
+            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#E8DFC8]">
+              <Sparkles className="w-4 h-4" />
+              {t.aiEstimateBadge}: {activeListing.aiPreGrade.gradeRange}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onCreateContract(activeListing, bestMatch.buyerReq, 'visit')}
+            className="w-full min-h-[3.25rem] rounded-xl bg-white text-[#143D2B] text-lg font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Truck className="w-5 h-5" />
+            {hi ? 'खेत पर बुलाएँ' : 'Ask them to visit'}
+          </button>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section className="lg:col-span-5 bg-white border border-[#D9D3C7] rounded-2xl p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-2xl font-semibold text-[#1A1D1B]">
+            {hi ? 'फसल बेचें' : 'Sell your crop'}
+          </h2>
+          <span className="text-sm font-semibold text-[#143D2B]">
+            {step + 1} / 4
+          </span>
+        </div>
+
+        <div className="grid grid-cols-4 gap-1.5 mb-5">
+          {stepLabels.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setStep(idx)}
+              className={`min-h-12 rounded-xl text-sm font-semibold cursor-pointer ${
+                step === idx
+                  ? 'bg-[#143D2B] text-white'
+                  : idx < step
+                    ? 'bg-[#EDF2EE] text-[#143D2B]'
+                    : 'bg-[#F4F1EA] text-[#5C624F]'
+              }`}
+            >
+              {idx + 1}. {label}
+            </button>
+          ))}
+        </div>
+
+        {savedNotice && (
+          <div className="mb-4 rounded-xl bg-[#EDF2EE] border border-[#C6D6CB] px-4 py-3 text-base text-[#143D2B] flex items-start gap-2">
+            <WifiOff className="w-5 h-5 shrink-0 mt-0.5" />
+            {savedNotice}
+          </div>
+        )}
+
+        {step === 0 && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold">
+              {hi ? 'कौन सी फसल बेच रहे हैं?' : 'Which crop are you selling?'}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {CROPS.map((c) => (
                 <button
-                  key={idx}
+                  key={c}
                   type="button"
-                  onClick={() => setStep(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${
-                    step === idx
-                      ? 'w-6 bg-[#143D2B]'
-                      : idx < step
-                        ? 'w-2 bg-[#143D2B]/40'
-                        : 'w-2 bg-[#E2DDD2]'
+                  onClick={() => {
+                    setCrop(c);
+                    setStep(1);
+                  }}
+                  className={`min-h-24 rounded-2xl border-2 p-4 flex sm:flex-col items-center justify-center gap-2 cursor-pointer ${
+                    crop === c
+                      ? 'border-[#143D2B] bg-[#EDF2EE]'
+                      : 'border-[#D9D3C7] bg-white'
                   }`}
-                />
+                >
+                  <span className="text-4xl">{CROP_ICONS[c]}</span>
+                  <span className="text-lg font-semibold">{cropName(c)}</span>
+                </button>
               ))}
             </div>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">{t.variety}</span>
+              <input
+                type="text"
+                value={variety}
+                onChange={(e) => setVariety(e.target.value)}
+                className="field"
+              />
+            </label>
           </div>
+        )}
 
-          {savedNotice && (
-            <div className="mb-4 rounded-md bg-[#F5EFE0] border border-[#D9C7A3] px-3.5 py-2.5 text-xs text-[#4A3B22] flex items-center gap-2">
-              <WifiOff className="w-4 h-4 text-[#8C6D46] shrink-0" />
-              {savedNotice}
-            </div>
-          )}
-
-          {step === 0 && (
-            <div className="space-y-5 py-1">
-              <h2 className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                1. Which crop are you selling?
-              </h2>
-              <div className="grid grid-cols-3 gap-3">
-                {CROPS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => {
-                      setCrop(c);
-                      setStep(1);
-                    }}
-                    className={`rounded-md border p-4 flex flex-col items-center gap-2 transition cursor-pointer ${
-                      crop === c
-                        ? 'border-[#143D2B] bg-[#143D2B]/[0.05]'
-                        : 'border-[#E2DDD2] hover:border-[#143D2B]/60 bg-white'
-                    }`}
-                  >
-                    <span className="text-2xl">{CROP_ICONS[c]}</span>
-                    <span className="text-sm font-medium text-[#1A1D1B]">{c}</span>
-                  </button>
-                ))}
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1.5">{t.variety}</label>
-                <input
-                  type="text"
-                  value={variety}
-                  onChange={(e) => setVariety(e.target.value)}
-                  className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 text-sm focus:border-[#143D2B] focus:outline-none"
-                />
-              </div>
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="space-y-5 py-1">
-              <h2 className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                2. Quantity &amp; expected price
-              </h2>
-              <div className="flex items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setQuantityQuintals((q) => Math.max(1, q - 10))}
-                  className="w-12 h-12 rounded-md border border-[#E2DDD2] flex items-center justify-center text-[#1A1D1B] hover:bg-[#F2EFE7] cursor-pointer"
-                  aria-label="Decrease 10 quintals"
-                >
-                  <Minus className="w-5 h-5" />
-                </button>
+        {step === 1 && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold">
+              {hi ? 'कितना अनाज है, और आप कितना चाहते हैं?' : 'How much grain, and what price do you want?'}
+            </h3>
+            <p className="text-base text-[#3E433C]">
+              {hi ? '1 क्विंटल = 100 किलो' : '1 quintal = 100 kg'}
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setQuantityQuintals((q) => Math.max(1, q - 10))}
+                className="w-14 h-14 rounded-2xl border-2 border-[#D9D3C7] bg-white grid place-items-center cursor-pointer"
+                aria-label={hi ? '10 क्विंटल कम करें' : 'Decrease by 10 quintals'}
+              >
+                <Minus className="w-6 h-6" />
+              </button>
+              <div className="text-center min-w-28">
                 <input
                   type="number"
                   inputMode="numeric"
                   min={1}
                   value={quantityQuintals}
                   onChange={(e) => setQuantityQuintals(Math.max(1, Number(e.target.value)))}
-                  className="w-28 text-center font-editorial text-2xl font-medium rounded-md border border-[#143D2B] bg-[#FAF8F4] py-2.5"
+                  className="money w-full text-center text-4xl font-semibold bg-transparent border-0 focus:outline-none"
                 />
-                <button
-                  type="button"
-                  onClick={() => setQuantityQuintals((q) => q + 10)}
-                  className="w-12 h-12 rounded-md border border-[#E2DDD2] flex items-center justify-center text-[#1A1D1B] hover:bg-[#F2EFE7] cursor-pointer"
-                  aria-label="Increase 10 quintals"
-                >
-                  <Plus className="w-5 h-5" />
-                </button>
+                <div className="text-sm text-[#3E433C]">{hi ? 'क्विंटल' : 'quintals'}</div>
               </div>
-              <div className="flex justify-center gap-2">
-                {[25, 50, 100, 200].map((preset) => (
+              <button
+                type="button"
+                onClick={() => setQuantityQuintals((q) => q + 10)}
+                className="w-14 h-14 rounded-2xl border-2 border-[#D9D3C7] bg-white grid place-items-center cursor-pointer"
+                aria-label={hi ? '10 क्विंटल बढ़ाएँ' : 'Increase by 10 quintals'}
+              >
+                <Plus className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {[25, 50, 100, 200].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setQuantityQuintals(preset)}
+                  className={`min-h-12 rounded-xl text-base font-semibold cursor-pointer ${
+                    quantityQuintals === preset
+                      ? 'bg-[#143D2B] text-white'
+                      : 'bg-[#F4F1EA] text-[#1A1D1B]'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">
+                {hi ? 'आपका अपेक्षित दाम (₹ / क्विंटल)' : 'Price you hope for (₹ / quintal)'}
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                value={expectedPrice}
+                onChange={(e) => setExpectedPrice(Number(e.target.value))}
+                className="field money text-xl font-semibold"
+              />
+            </label>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">
+                {hi ? 'कटाई की तारीख' : 'Harvest date'}
+              </span>
+              <input
+                type="date"
+                value={harvestDate}
+                onChange={(e) => setHarvestDate(e.target.value)}
+                className="field"
+              />
+            </label>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold">
+              {hi ? 'अनाज कहाँ है?' : 'Where is the grain?'}
+            </h3>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">{t.district}</span>
+              <select
+                value={district}
+                onChange={(e) => {
+                  const nextDist = e.target.value;
+                  setDistrict(nextDist);
+                  setVillage(BIHAR_VILLAGES[nextDist]?.[0] ?? 'Main Block');
+                }}
+                className="field"
+              >
+                {BIHAR_DISTRICTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">
+                {hi ? 'गाँव या प्रखंड' : 'Village or block'}
+              </span>
+              <select
+                value={village}
+                onChange={(e) => setVillage(e.target.value)}
+                className="field"
+              >
+                {(BIHAR_VILLAGES[district] ?? ['Main Block']).map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">
+                {hi ? 'आपका नाम या FPO (जरूरी नहीं)' : 'Your name or FPO (optional)'}
+              </span>
+              <input
+                type="text"
+                value={sellerName}
+                onChange={(e) => setSellerName(e.target.value)}
+                placeholder={`${village}, ${district}`}
+                className="field"
+              />
+            </label>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold">
+              {hi ? 'नमी और फोटो — चाहें तो छोड़ दें' : 'Moisture and photo — you can skip this'}
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block">
+                <span className="block text-base font-medium mb-1.5">{t.moistureLabel}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  value={checklist.moisturePct}
+                  onChange={(e) =>
+                    setChecklist({ ...checklist, moisturePct: Number(e.target.value) })
+                  }
+                  className="field"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-base font-medium mb-1.5">{t.brokenLabel}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  value={checklist.brokenPct}
+                  onChange={(e) =>
+                    setChecklist({ ...checklist, brokenPct: Number(e.target.value) })
+                  }
+                  className="field"
+                />
+              </label>
+            </div>
+
+            {listingWarnings.length > 0 && (
+              <div className="rounded-xl border border-[#C59B95] bg-[#FDF6F5] p-4 space-y-2">
+                {listingWarnings.map((w, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-base text-[#6B2D26]">
+                    <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                    <span>{w}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <label className="flex items-center justify-center gap-2 min-h-14 rounded-2xl border-2 border-dashed border-[#8C6D46] bg-[#F4F1EA] px-4 text-base font-semibold cursor-pointer">
+              <Camera className="w-5 h-5 text-[#143D2B]" />
+              <span>
+                {photoPayload
+                  ? `${photoPayload.mimeType.split('/')[1].toUpperCase()} · ${photoPayload.sizeKb} KB`
+                  : t.uploadPhoto}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhotoUpload}
+                className="hidden"
+              />
+            </label>
+
+            {photoPayload && (
+              <img
+                src={photoPayload.dataUrl}
+                alt={hi ? 'फसल की फोटो' : 'Crop photo'}
+                loading="lazy"
+                className="h-40 w-full object-cover rounded-2xl border border-[#D9D3C7]"
+              />
+            )}
+
+            {isEvaluatingAI && (
+              <div className="rounded-xl bg-[#F4F1EA] p-4 text-base text-[#3E433C]">
+                {hi ? 'फोटो देख रहे हैं… यह सिर्फ अनुमान है।' : 'Looking at the photo… this is only an estimate.'}
+              </div>
+            )}
+
+            {aiPreview && !isEvaluatingAI && (
+              <div className="rounded-xl border border-[#D9C7A3] bg-[#F5EFE0] p-4 space-y-2 text-base">
+                <div className="font-semibold text-[#1A1D1B]">
+                  {t.aiEstimateBadge}: {aiPreview.gradeRange}
+                </div>
+                <div className="text-[#5C624F]">
+                  {hi ? 'भरोसा' : 'Confidence'}: {aiPreview.confidenceLabel ?? 'medium'}
+                </div>
+                {aiPreview.needsRetake && (
+                  <div className="rounded-xl bg-[#FDF6F5] border border-[#C59B95] px-3 py-2 text-[#8C2D19]">
+                    {hi
+                      ? 'फोटो साफ नहीं है। दिन की रोशनी में दोबारा लें, या नीचे ग्रेड खुद चुनें।'
+                      : 'The photo is unclear. Retake it in daylight, or pick the grade yourself below.'}
+                  </div>
+                )}
+                {aiPreview.fallbackMessage && <div className="text-[#6B2D26]">{aiPreview.fallbackMessage}</div>}
+                <ul className="text-[#3E433C] list-disc pl-5 space-y-1">
+                  {aiPreview.reasons.map((r, idx) => (
+                    <li key={idx}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="rounded-2xl bg-[#F4F1EA] p-4 space-y-3">
+              <label className="flex items-center gap-3 text-base cursor-pointer min-h-12">
+                <input
+                  type="checkbox"
+                  checked={skipAI}
+                  onChange={(e) => setSkipAI(e.target.checked)}
+                  className="w-5 h-5"
+                />
+                {hi ? 'अनुमान छोड़ें, ग्रेड खुद चुनें' : 'Skip the estimate and choose the grade'}
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {(['A', 'B'] as const).map((g) => (
                   <button
-                    key={preset}
+                    key={g}
                     type="button"
-                    onClick={() => setQuantityQuintals(preset)}
-                    className="px-3 py-1.5 rounded border border-[#E2DDD2] bg-[#FAF8F4] hover:bg-[#F2EFE7] text-xs font-medium text-[#1A1D1B] cursor-pointer"
+                    onClick={() => setManualGrade(g)}
+                    className={`min-h-12 rounded-xl text-base font-semibold cursor-pointer ${
+                      manualGrade === g
+                        ? 'bg-[#143D2B] text-white'
+                        : 'bg-white text-[#1A1D1B] border border-[#D9D3C7]'
+                    }`}
                   >
-                    {preset} Q
+                    {hi ? 'ग्रेड' : 'Grade'} {g}
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-xs text-[#5A5E59] mb-1">Expected Price (₹/Q)</label>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={expectedPrice}
-                    onChange={(e) => setExpectedPrice(Number(e.target.value))}
-                    className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#5A5E59] mb-1">Harvest Date</label>
-                  <input
-                    type="date"
-                    value={harvestDate}
-                    onChange={(e) => setHarvestDate(e.target.value)}
-                    className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
             </div>
-          )}
+            <p className="text-sm text-[#3E433C]">{t.kvkNote}</p>
+          </div>
+        )}
 
-          {step === 2 && (
-            <div className="space-y-4 py-1">
-              <h2 className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                3. District &amp; village
-              </h2>
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1">{t.district}</label>
-                <select
-                  value={district}
-                  onChange={(e) => {
-                    const nextDist = e.target.value;
-                    setDistrict(nextDist);
-                    setVillage(BIHAR_VILLAGES[nextDist]?.[0] ?? 'Main Block');
-                  }}
-                  className="w-full rounded-md border border-[#E2DDD2] px-3 py-2.5 text-sm bg-[#FAF8F4]"
-                >
-                  {BIHAR_DISTRICTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1">Village / Block</label>
-                <select
-                  value={village}
-                  onChange={(e) => setVillage(e.target.value)}
-                  className="w-full rounded-md border border-[#E2DDD2] px-3 py-2.5 text-sm bg-[#FAF8F4]"
-                >
-                  {(BIHAR_VILLAGES[district] ?? ['Main Block']).map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1">
-                  FPO / Farmer Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={sellerName}
-                  onChange={(e) => setSellerName(e.target.value)}
-                  placeholder={`${village}, ${district} FPO`}
-                  className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-4 py-1">
-              <h2 className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                4. Photo &amp; moisture (optional)
-              </h2>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-[#5A5E59] mb-1">
-                    {t.moistureLabel}
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    value={checklist.moisturePct}
-                    onChange={(e) =>
-                      setChecklist({ ...checklist, moisturePct: Number(e.target.value) })
-                    }
-                    className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#5A5E59] mb-1">{t.brokenLabel}</label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    value={checklist.brokenPct}
-                    onChange={(e) =>
-                      setChecklist({ ...checklist, brokenPct: Number(e.target.value) })
-                    }
-                    className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-
-              {listingWarnings.length > 0 && (
-                <div className="rounded-md border border-[#C59B95] bg-[#FDF6F5] p-3 space-y-1">
-                  {listingWarnings.map((w, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-[#6B2D26]">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>{w}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <label className="flex items-center justify-center gap-2 rounded-md border border-dashed border-[#8C6D46] bg-[#FAF8F4] px-3 py-3 text-xs font-medium text-[#1A1D1B] cursor-pointer hover:bg-[#F2EFE7]">
-                <Camera className="w-4 h-4 text-[#143D2B]" />
-                <span>
-                  {photoPayload
-                    ? `Compressed ${photoPayload.mimeType.split('/')[1].toUpperCase()} (${photoPayload.sizeKb} KB)`
-                    : t.uploadPhoto}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
-
-              {photoPayload && (
-                <img
-                  src={photoPayload.dataUrl}
-                  alt="Compressed crop preview"
-                  loading="lazy"
-                  className="h-24 w-full object-cover rounded-md border border-[#E2DDD2]"
-                />
-              )}
-
-              {isEvaluatingAI && (
-                <div className="rounded-md border border-[#E2DDD2] bg-[#F2EFE7] p-3 text-xs text-[#5A5E59]">
-                  Running AI photo pre-grade estimate...
-                </div>
-              )}
-
-              {aiPreview && !isEvaluatingAI && (
-                <div className="rounded-md border border-[#D9C7A3] bg-[#F5EFE0] p-3.5 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#1A1D1B]">
-                      AI estimate, confirm at inspection: <strong>{aiPreview.gradeRange}</strong>
-                    </span>
-                    <span className="text-[11px] text-[#8C6D46] capitalize">
-                      Confidence: {aiPreview.confidenceLabel ?? 'medium'}
-                    </span>
-                  </div>
-                  {aiPreview.needsRetake && (
-                    <div className="rounded bg-[#FDF6F5] border border-[#C59B95] px-2.5 py-1.5 text-xs text-[#8C2D19]">
-                      Photo quality is {aiPreview.photoQuality ?? 'poor'}. Please retake in brighter
-                      daylight or select grade manually below.
-                    </div>
-                  )}
-                  {aiPreview.fallbackMessage && (
-                    <div className="text-xs text-[#6B2D26]">{aiPreview.fallbackMessage}</div>
-                  )}
-                  <ul className="text-xs text-[#5A5E59] list-disc pl-4 space-y-0.5">
-                    {aiPreview.reasons.map((r, idx) => (
-                      <li key={idx}>{r}</li>
-                    ))}
-                  </ul>
-                  {(() => {
-                    const topBuyer = buyerRequirements.find((b) => b.crop === crop);
-                    const rulePrice = topBuyer?.gradePrices[manualGrade];
-                    const mismatch = manualGrade !== aiPreview.primaryGrade;
-                    return (
-                      <div className="pt-1.5 border-t border-[#D9C7A3] text-xs space-y-1">
-                        {rulePrice && (
-                          <div className="text-[#143D2B] font-medium">
-                            Grade {manualGrade} rule price (top {crop} buyer): ₹{rulePrice}/Q
-                          </div>
-                        )}
-                        {mismatch && (
-                          <div className="text-[#8C2D19]">
-                            Mismatch flagged: Your selected Grade {manualGrade} differs from AI
-                            estimate ({aiPreview.gradeRange}). Final grade is set at inspection.
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-
-              <div className="rounded-md border border-[#E2DDD2] bg-[#FAF8F4] p-3 space-y-2">
-                <label className="flex items-center gap-2 text-xs text-[#1A1D1B] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={skipAI}
-                    onChange={(e) => setSkipAI(e.target.checked)}
-                    className="rounded"
-                  />
-                  Skip AI pre-grade &amp; enter grade manually
-                </label>
-                <div className="flex gap-2">
-                  {(['A', 'B'] as const).map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setManualGrade(g)}
-                      className={`flex-1 py-1.5 rounded text-xs font-medium border cursor-pointer ${
-                        manualGrade === g
-                          ? 'bg-[#143D2B] text-white border-[#143D2B]'
-                          : 'bg-white text-[#1A1D1B] border-[#E2DDD2]'
-                      }`}
-                    >
-                      Grade {g} {aiPreview && aiPreview.primaryGrade === g ? '(AI Pre-filled)' : ''}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-xs text-[#5A5E59] leading-relaxed">{t.kvkNote}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="pt-6 mt-6 border-t border-[#E2DDD2] space-y-2.5">
-          <div className="flex items-center gap-2.5">
+        <div className="pt-5 mt-5 border-t border-[#E7E2D6] space-y-2">
+          <div className="flex gap-2">
             {step > 0 && (
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="px-4 py-3 rounded-md border border-[#E2DDD2] text-sm font-medium text-[#1A1D1B] hover:bg-[#F2EFE7] cursor-pointer"
+                className="btn-secondary w-28 shrink-0"
               >
-                Back
+                {hi ? 'पीछे' : 'Back'}
               </button>
             )}
             {step < 3 ? (
               <button
                 type="button"
                 onClick={() => setStep((s) => s + 1)}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-3 px-4 text-sm cursor-pointer"
+                className="btn-primary flex-1 w-auto"
               >
-                Next <ArrowRight className="w-4 h-4" />
+                {hi ? 'आगे' : 'Next'} <ArrowRight className="w-5 h-5" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => handleSave(false)}
                 disabled={isSaving}
-                className="flex-1 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-3 px-4 text-sm cursor-pointer"
+                className="btn-primary"
               >
-                {isSaving ? 'Saving...' : 'Done — See Best Offer'}
+                {isSaving
+                  ? hi
+                    ? 'सहेज रहे हैं…'
+                    : 'Saving…'
+                  : hi
+                    ? 'सबसे अच्छा दाम देखें'
+                    : 'See the best price'}
               </button>
             )}
           </div>
@@ -609,199 +659,145 @@ export const SellTab: React.FC<SellTabProps> = ({
             type="button"
             onClick={() => handleSave(true)}
             disabled={isSaving}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E2DDD2] hover:bg-[#F2EFE7] text-[#5A5E59] font-medium py-2 text-xs cursor-pointer"
+            className="w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl text-base font-semibold text-[#3E433C] cursor-pointer"
           >
-            <Save className="w-3.5 h-3.5" />
-            Save Draft Offline
+            <Save className="w-4 h-4" />
+            {hi ? 'बाद के लिए फ़ोन में रखें' : 'Save on this phone for later'}
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Right Column: Best Offer Strip + Reference Prices + My Listings + Offer Comparison */}
-      <div className="lg:col-span-7 space-y-8">
-        {/* Best Net Offer Highlight */}
-        {bestMatch && activeListing && (
-          <div className="rounded-lg bg-[#143D2B] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-            <div className="space-y-1.5">
-              <div className="text-xs tracking-[0.1em] uppercase text-[#C6D6CB]">
-                Best Estimated Net Payout · {activeListing.crop} ({activeListing.quantityQuintals} Q)
-              </div>
-              <div className="font-editorial text-3xl sm:text-4xl font-medium">
-                ₹{bestMatch.payout.netPayoutPerQuintal.toLocaleString('en-IN')}/Q in hand
-              </div>
-              <div className="text-sm text-[#E2ECE5]">
-                {bestMatch.buyerReq.buyerName} · {bestMatch.buyerReq.distanceKm} km ·{' '}
-                {bestMatch.buyerReq.paymentTerms}
-              </div>
-              <div className="pt-1 inline-flex items-center gap-1.5 text-xs text-[#E8DFC8]">
-                <Sparkles className="w-3.5 h-3.5" />
-                {t.aiEstimateBadge}: {activeListing.aiPreGrade.gradeRange} (
-                {activeListing.aiPreGrade.confidence}%)
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onCreateContract(activeListing, bestMatch.buyerReq, 'visit')}
-              className="rounded-md bg-[#FAF8F4] hover:bg-[#F2EFE7] text-[#143D2B] font-medium px-5 py-3 text-sm transition cursor-pointer shrink-0"
-            >
-              {t.requestVisit} →
-            </button>
-          </div>
-        )}
-
-        {/* Deferred Photo Uploads */}
+      <div className="lg:col-span-7 space-y-5">
         {pendingPhotos.length > 0 && (
-          <div className="border-t border-[#E2DDD2] pt-5 space-y-3">
-            <h3 className="font-editorial text-lg font-medium text-[#1A1D1B]">
-              Pending Photo Uploads
-            </h3>
-            <div className="divide-y divide-[#E2DDD2] border border-[#E2DDD2] rounded-md bg-white">
+          <section className="space-y-3">
+            <h3 className="text-xl font-semibold">{hi ? 'फोटो भेजी नहीं गई' : 'Photos not sent yet'}</h3>
+            <div className="space-y-2">
               {pendingPhotos.map((ph) => (
-                <div key={ph.id} className="flex items-center gap-3 p-3 text-xs">
+                <div key={ph.id} className="flex items-center gap-3 rounded-2xl bg-white border border-[#D9D3C7] p-3">
                   <img
                     src={ph.dataUrl}
-                    alt="Queued crop"
+                    alt=""
                     loading="lazy"
-                    className="w-12 h-12 rounded object-cover border border-[#E2DDD2] shrink-0"
+                    className="w-16 h-16 rounded-xl object-cover shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#1A1D1B]">
-                        {ph.sizeKb} KB ({ph.mimeType.split('/')[1].toUpperCase()})
-                      </span>
-                      <span className="text-[#5A5E59]">
-                        {ph.uploadStatus} ({ph.progressPct}%)
-                      </span>
+                    <div className="flex items-center justify-between gap-2 text-base">
+                      <span className="font-semibold">{ph.sizeKb} KB</span>
+                      <span>{ph.uploadStatus} · {ph.progressPct}%</span>
                     </div>
-                    <div className="w-full h-1 bg-[#F2EFE7] rounded-full mt-1.5 overflow-hidden">
+                    <div className="w-full h-2 bg-[#F4F1EA] rounded-full mt-2 overflow-hidden">
                       <div
-                        className={`h-full ${
-                          ph.uploadStatus === 'failed' ? 'bg-[#8C2D19]' : 'bg-[#143D2B]'
-                        }`}
+                        className={`h-full ${ph.uploadStatus === 'failed' ? 'bg-[#8C2D19]' : 'bg-[#143D2B]'}`}
                         style={{ width: `${ph.progressPct}%` }}
                       />
                     </div>
-                    {ph.lastError && (
-                      <div className="text-[11px] text-[#8C2D19] mt-1">{ph.lastError}</div>
-                    )}
+                    {ph.lastError && <div className="text-sm text-[#8C2D19] mt-1">{ph.lastError}</div>}
                   </div>
                   {ph.uploadStatus === 'failed' && (
                     <button
                       type="button"
                       onClick={() => onRetryPhoto(ph.id)}
-                      className="inline-flex items-center gap-1 rounded border border-[#8C2D19] text-[#8C2D19] px-2.5 py-1 text-xs font-medium cursor-pointer"
+                      className="min-h-12 px-3 rounded-xl border-2 border-[#8C2D19] text-[#8C2D19] text-base font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw className="w-3 h-3" />
-                      Retry
+                      <RefreshCw className="w-4 h-4" />
+                      {hi ? 'फिर कोशिश' : 'Retry'}
                     </button>
                   )}
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* My Crop Listings */}
-        <div className="space-y-3">
-          <h3 className="font-editorial text-xl font-medium text-[#1A1D1B]">
-            My Crop Listings
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <section className="space-y-3">
+          <h3 className="text-xl font-semibold">{hi ? 'आपकी फसलें' : 'Your crops'}</h3>
+          <div className="flex gap-2 overflow-x-auto pb-1">
             {listings.map((lst) => {
               const selected = lst.id === activeListing?.id;
               const syncLabel =
                 lst.syncStatus === 'draft'
-                  ? 'Draft'
+                  ? hi
+                    ? 'ड्राफ्ट'
+                    : 'Draft'
                   : lst.syncStatus === 'local'
-                    ? 'Saved on Phone'
+                    ? hi
+                      ? 'फ़ोन में'
+                      : 'On phone'
                     : lst.isSeeded
                       ? t.seededBadge
-                      : 'Synced';
+                      : hi
+                        ? 'भेजी गई'
+                        : 'Sent';
               return (
                 <button
                   key={lst.id}
                   type="button"
                   onClick={() => setSelectedListingId(lst.id)}
-                  className={`text-left rounded-md border p-4 transition cursor-pointer ${
-                    selected
-                      ? 'border-[#143D2B] bg-white ring-1 ring-[#143D2B]'
-                      : 'border-[#E2DDD2] bg-[#FAF8F4] hover:bg-white'
+                  className={`shrink-0 text-left rounded-2xl border-2 p-4 min-w-44 min-h-24 cursor-pointer ${
+                    selected ? 'border-[#143D2B] bg-white' : 'border-transparent bg-[#EFEADF]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-sm font-medium text-[#1A1D1B]">
-                      {CROP_ICONS[lst.crop]} {lst.crop} · {lst.quantityQuintals} Q
-                    </span>
-                    <span className="text-[11px] text-[#8C6D46] font-medium">{syncLabel}</span>
+                  <div className="text-lg font-semibold">
+                    {CROP_ICONS[lst.crop]} {cropName(lst.crop)}
                   </div>
-                  <div className="text-xs text-[#5A5E59] truncate">{lst.sellerName}</div>
-                  <div className="flex items-center justify-between mt-2 text-xs text-[#5A5E59]">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3" /> {lst.district}
-                    </span>
-                    <span>{lst.aiPreGrade.gradeRange}</span>
+                  <div className="text-base">{lst.quantityQuintals} {hi ? 'क्विंटल' : 'qtl'}</div>
+                  <div className="text-sm text-[#3E433C] mt-1 inline-flex items-center gap-1">
+                    <MapPin className="w-4 h-4" /> {lst.district} · {syncLabel}
                   </div>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* Market Reference Prices */}
         {refPrice && (
-          <div className="rounded-md border border-[#E2DDD2] bg-[#F2EFE7] p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs tracking-[0.1em] uppercase text-[#8C6D46] font-medium">
-                Market Reference Prices · {refPrice.crop} ({t.seededBadge})
+          <section className="rounded-2xl bg-[#EFEADF] p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2 text-sm text-[#3E433C]">
+              <span className="font-semibold">
+                {hi ? 'सरकारी और मंडी दाम' : 'Government and market price'} · {t.seededBadge}
               </span>
-              <span className="inline-flex items-center gap-1 text-xs text-[#5A5E59]">
-                <Clock className="w-3.5 h-3.5" />
-                Last updated: {cachedTimeLabel}
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-4 h-4" />
+                {cachedTimeLabel}
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1 border-t border-[#E2DDD2]">
-              <div>
-                <div className="text-xs text-[#5A5E59]">{t.mspLabel}</div>
-                <div className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                  ₹{refPrice.mspPerQuintal}
-                  <span className="text-sm font-sans text-[#5A5E59]">{t.perQuintal}</span>
-                </div>
-                <div className="text-xs text-[#5A5E59] mt-0.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-xl bg-white p-4">
+                <div className="text-sm text-[#3E433C]">{t.mspLabel}</div>
+                <div className="money text-3xl font-semibold">₹{refPrice.mspPerQuintal}</div>
+                <div className="text-sm text-[#5C624F] mt-1">
                   {refPrice.mspSource} · {refPrice.mspDate}
                 </div>
               </div>
-              <div>
-                <div className="text-xs text-[#5A5E59]">{t.marketRangeLabel}</div>
-                <div className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-                  ₹{refPrice.biharMarketRange[0]}–₹{refPrice.biharMarketRange[1]}
-                  <span className="text-sm font-sans text-[#5A5E59]">{t.perQuintal}</span>
+              <div className="rounded-xl bg-white p-4">
+                <div className="text-sm text-[#3E433C]">{t.marketRangeLabel}</div>
+                <div className="money text-3xl font-semibold">
+                  ₹{refPrice.biharMarketRange[0]}–{refPrice.biharMarketRange[1]}
                 </div>
-                <div className="text-xs text-[#5A5E59] mt-0.5">
+                <div className="text-sm text-[#5C624F] mt-1">
                   {refPrice.marketSource} · {refPrice.marketDate}
                 </div>
               </div>
             </div>
             {!isOnline && (
-              <p className="text-xs text-[#8C6D46]">
-                Offline cache: Cached prices and offers may have changed since last update.
+              <p className="text-sm text-[#8C6D46]">
+                {hi
+                  ? 'नेटवर्क नहीं है। ये दाम आखिरी बार सहेजे गए आंकड़े हैं।'
+                  : 'No network. These are the last prices saved on this phone.'}
               </p>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Offer Comparison List */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-[#E2DDD2] pb-3">
-            <div>
-              <h3 className="font-editorial text-xl font-medium text-[#1A1D1B]">
-                Available Buyer Offers (Ranked by Net Payout)
-              </h3>
-              <p className="text-xs text-[#5A5E59]">
-                Cached: {cachedTimeLabel} {!isOnline && '· Offline: offers may have changed'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-xs text-[#5A5E59]">Distance (km):</label>
+        <section className="space-y-3">
+          <div className="flex flex-col gap-3">
+            <h3 className="text-xl font-semibold">
+              {hi ? 'खरीदारों के दाम — हाथ के पैसे के हिसाब से' : 'Buyer prices, ranked by money in hand'}
+            </h3>
+            <label className="block">
+              <span className="block text-base font-medium mb-1.5">
+                {hi ? 'खरीदार कितने किलोमीटर दूर है?' : 'How many kilometres is the buyer?'}
+              </span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -809,138 +805,131 @@ export const SellTab: React.FC<SellTabProps> = ({
                 max={300}
                 value={distanceOverride}
                 onChange={(e) => setDistanceOverride(e.target.value)}
-                placeholder="auto"
-                className="w-20 rounded-md border border-[#E2DDD2] bg-white px-2.5 py-1 text-xs"
+                placeholder={hi ? 'खाली छोड़ें तो उनका दिया हुआ फ़ासला' : 'Leave empty to use their distance'}
+                className="field"
               />
-            </div>
+            </label>
           </div>
 
           {rankedMatches.length === 0 ? (
-            <p className="text-sm text-[#5A5E59] py-4">{t.noMatches}</p>
+            <p className="text-base text-[#3E433C] py-4">{t.noMatches}</p>
           ) : (
-            <div className="divide-y divide-[#E2DDD2] border border-[#E2DDD2] rounded-lg bg-white">
+            <div className="space-y-3">
               {visibleMatches.map((match) => {
                 const { buyerReq, payout } = match;
+                const cuts =
+                  payout.transportDeduction + payout.mandiFeeDeduction + payout.creditCostDeduction;
                 const signalText =
                   payout.signal === 'good'
-                    ? 'Good Net Offer'
+                    ? hi
+                      ? 'अच्छा दाम'
+                      : 'Good price'
                     : payout.signal === 'fair'
-                      ? 'Fair Net Offer'
-                      : 'Low Net Offer';
+                      ? hi
+                        ? 'ठीक-ठाक'
+                        : 'Fair price'
+                      : hi
+                        ? 'कम दाम'
+                        : 'Low price';
                 const signalColor =
                   payout.signal === 'good'
-                    ? 'text-[#143D2B] bg-[#EDF2EE]'
+                    ? 'bg-[#EDF2EE] text-[#143D2B]'
                     : payout.signal === 'fair'
-                      ? 'text-[#8C6D46] bg-[#F5EFE0]'
-                      : 'text-[#8C2D19] bg-[#FDF6F5]';
+                      ? 'bg-[#F5EFE0] text-[#8C6D46]'
+                      : 'bg-[#FDF6F5] text-[#8C2D19]';
 
                 return (
-                  <div key={buyerReq.id} className="p-5 sm:p-6 space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                  <article key={buyerReq.id} className="rounded-2xl bg-white border border-[#D9D3C7] p-4 sm:p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-medium text-[#5A5E59]">
-                            Net Rank #{match.netRank}
-                          </span>
-                          {match.headlineRank !== match.netRank && (
-                            <span className="text-xs text-[#8C6D46]">
-                              (Headline Rank #{match.headlineRank})
-                            </span>
-                          )}
+                        <div className="text-sm font-semibold text-[#5C624F]">
+                          #{match.netRank}
+                          {match.headlineRank !== match.netRank &&
+                            ` · ${hi ? 'लिखा दाम' : 'written price'} #${match.headlineRank}`}
                         </div>
-                        <h4 className="font-editorial text-xl font-medium text-[#1A1D1B] mt-0.5">
-                          {buyerReq.buyerName}
-                        </h4>
-                        <div className="text-xs text-[#5A5E59] mt-0.5">
-                          {buyerReq.district} · {buyerReq.distanceKm} km · {buyerReq.paymentTerms} ·
-                          Mandi Fee {buyerReq.mandiFeePct}%
-                        </div>
+                        <h4 className="text-xl font-semibold">{buyerReq.buyerName}</h4>
+                        <p className="text-base text-[#3E433C]">
+                          {buyerReq.district} · {buyerReq.distanceKm} km · {buyerReq.paymentTerms}
+                        </p>
                       </div>
-
-                      <span className={`text-xs font-medium px-2.5 py-1 rounded ${signalColor}`}>
+                      <span className={`shrink-0 text-sm font-semibold px-3 py-1.5 rounded-full ${signalColor}`}>
                         {signalText}
                       </span>
                     </div>
 
-                    {/* Clear Deductions & Net Payout Breakdown */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-3 border-y border-[#E2DDD2] text-sm">
-                      <div>
-                        <div className="text-xs text-[#5A5E59]">Quoted Grade Price</div>
-                        <div className="font-medium text-[#1A1D1B]">₹{payout.headlinePrice}/Q</div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-xl bg-[#143D2B] text-white p-4 col-span-2 sm:col-span-1">
+                        <div className="text-sm text-[#D7E6DC]">{hi ? 'हाथ में / क्विंटल' : 'In hand / quintal'}</div>
+                        <div className="money text-3xl font-semibold">₹{payout.netPayoutPerQuintal}</div>
                       </div>
-                      <div>
-                        <div className="text-xs text-[#5A5E59]">Transport &amp; Fees</div>
-                        <div className="font-medium text-[#8C2D19]">
-                          -₹{payout.transportDeduction + payout.mandiFeeDeduction + payout.creditCostDeduction}/Q
+                      <div className="rounded-xl bg-[#F4F1EA] p-4">
+                        <div className="text-sm text-[#3E433C]">
+                          {hi ? `पूरे ${activeListing?.quantityQuintals} क्विंटल` : `Full ${activeListing?.quantityQuintals} qtl`}
                         </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#5A5E59]">Estimated Net Payout</div>
-                        <div className="font-semibold text-[#143D2B]">
-                          ₹{payout.netPayoutPerQuintal}/Q
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-[#5A5E59]">Total ({activeListing?.quantityQuintals} Q)</div>
-                        <div className="font-medium text-[#1A1D1B]">
+                        <div className="money text-2xl font-semibold">
                           ₹{payout.totalNetPayout.toLocaleString('en-IN')}
                         </div>
                       </div>
                     </div>
+                    <p className="text-base text-[#3E433C]">
+                      {hi ? 'लिखा दाम' : 'Written'} ₹{payout.headlinePrice}
+                      {' · '}
+                      {hi ? 'भाड़ा, शुल्क और इंतज़ार' : 'Transport, fee, and wait'} −₹{cuts}
+                    </p>
 
-                    {/* Locked Grade Schedule */}
-                    <div className="text-xs text-[#5A5E59] flex flex-wrap gap-x-5 gap-y-1">
-                      <span>
-                        <strong className="text-[#1A1D1B] font-medium">Grade A:</strong> ₹
-                        {buyerReq.gradePrices.A}/Q
-                      </span>
-                      <span>
-                        <strong className="text-[#1A1D1B] font-medium">Grade B:</strong> ₹
-                        {buyerReq.gradePrices.B}/Q
-                      </span>
-                      <span>
-                        <strong className="text-[#1A1D1B] font-medium">Floor:</strong> ₹
-                        {buyerReq.floorPrice}/Q ({buyerReq.floorRule})
-                      </span>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl bg-[#F4F1EA] py-2">
+                        <div className="text-sm text-[#3E433C]">A</div>
+                        <div className="font-semibold">₹{buyerReq.gradePrices.A}</div>
+                      </div>
+                      <div className="rounded-xl bg-[#F4F1EA] py-2">
+                        <div className="text-sm text-[#3E433C]">B</div>
+                        <div className="font-semibold">₹{buyerReq.gradePrices.B}</div>
+                      </div>
+                      <div className="rounded-xl bg-[#FDF6F5] py-2">
+                        <div className="text-sm text-[#3E433C]">{hi ? 'न्यूनतम' : 'Floor'}</div>
+                        <div className="font-semibold text-[#8C2D19]">₹{buyerReq.floorPrice}</div>
+                      </div>
                     </div>
 
                     {activeListing && (
-                      <div className="flex flex-wrap gap-3 pt-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => onCreateContract(activeListing, buyerReq, 'sample')}
-                          className="flex-1 min-w-[140px] rounded-md border border-[#143D2B] text-[#143D2B] hover:bg-[#F2EFE7] font-medium py-2.5 px-4 text-xs transition cursor-pointer"
+                          className="btn-secondary"
                         >
-                          {t.requestSample}
+                          {hi ? 'नमूना भेजें' : 'Send a sample'}
                         </button>
                         <button
                           type="button"
                           onClick={() => onCreateContract(activeListing, buyerReq, 'visit')}
-                          className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-2.5 px-4 text-xs transition cursor-pointer"
+                          className="btn-primary"
                         >
-                          <Truck className="w-3.5 h-3.5" />
-                          {t.requestVisit}
+                          <Truck className="w-5 h-5" />
+                          {hi ? 'खेत पर बुलाएँ' : 'Ask for a visit'}
                         </button>
                       </div>
                     )}
-                  </div>
+                  </article>
                 );
               })}
 
               {rankedMatches.length > visibleOfferCount && (
-                <div className="p-4 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setVisibleOfferCount((c) => c + 3)}
-                    className="text-xs font-medium text-[#143D2B] underline underline-offset-4 cursor-pointer"
-                  >
-                    Show more offers ({rankedMatches.length - visibleOfferCount} remaining)
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setVisibleOfferCount((c) => c + 3)}
+                  className="btn-secondary"
+                >
+                  {hi
+                    ? `और ऑफ़र देखें (${rankedMatches.length - visibleOfferCount})`
+                    : `Show more offers (${rankedMatches.length - visibleOfferCount})`}
+                </button>
               )}
             </div>
           )}
-        </div>
+        </section>
+      </div>
       </div>
     </div>
   );

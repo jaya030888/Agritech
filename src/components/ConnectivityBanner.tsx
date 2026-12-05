@@ -93,36 +93,39 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
 
   return (
     <>
-      <div className={`border-b px-4 py-2 ${barStyle}`}>
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
+      <div className={`border-b px-4 py-3 ${barStyle}`}>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+          <div className="flex items-start gap-2">
             {icon}
-            <span>{message}</span>
-            {formattedTime && (
-              <span className="text-[#5A5E59]">
-                · {lang === 'hi' ? `अंतिम अपडेट ${formattedTime}` : `Last updated ${formattedTime}`}
-              </span>
-            )}
+            <span>
+              {message}
+              {formattedTime && (
+                <span className="text-[#5C624F]">
+                  {' '}
+                  · {lang === 'hi' ? `अपडेट ${formattedTime}` : `Updated ${formattedTime}`}
+                </span>
+              )}
+            </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {pendingCount > 0 && state !== 'OFFLINE' && state !== 'SYNCING' && (
               <button
                 type="button"
                 onClick={onSyncNow}
-                className="inline-flex items-center gap-1 rounded bg-[#143D2B] hover:bg-[#0E2C1F] text-white px-2.5 py-1 text-xs font-medium cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-11 rounded-xl bg-[#143D2B] text-white px-4 text-sm font-semibold cursor-pointer"
               >
-                <RefreshCw className="w-3 h-3" />
-                {lang === 'hi' ? 'अभी सिंक करें' : 'Sync Now'}
+                <RefreshCw className="w-4 h-4" />
+                {lang === 'hi' ? 'अभी भेजें' : 'Send now'}
               </button>
             )}
             <button
               type="button"
               onClick={handleInstallClick}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#143D2B] hover:underline underline-offset-4 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-11 rounded-xl border border-current px-3 text-sm font-semibold cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              {lang === 'hi' ? 'फ़ोन में इंस्टॉल करें' : 'Install PWA'}
+              <Download className="w-4 h-4" />
+              {lang === 'hi' ? 'फ़ोन में रखें' : 'Add to phone'}
             </button>
           </div>
         </div>
@@ -132,7 +135,7 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <div className="bg-[#FAF8F4] border border-[#E2DDD2] rounded-lg max-w-sm w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-editorial text-lg font-medium text-[#1A1D1B] flex items-center gap-2">
+              <h3 className="text-xl font-semibold text-[#1A1D1B] flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-[#143D2B]" />
                 Install on Android
               </h3>
@@ -144,7 +147,7 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <ol className="text-sm text-[#5A5E59] space-y-2 list-decimal pl-4">
+            <ol className="text-base text-[#3E433C] space-y-2 list-decimal pl-5">
               <li>Open this site in <strong className="text-[#1A1D1B]">Google Chrome</strong>.</li>
               <li>Tap the <strong className="text-[#1A1D1B]">3-dot menu (⋮)</strong> at top-right.</li>
               <li>Tap <strong className="text-[#1A1D1B]">Add to Home screen</strong> or <strong className="text-[#1A1D1B]">Install app</strong>.</li>
@@ -152,7 +155,7 @@ export const ConnectivityBanner: React.FC<ConnectivityBannerProps> = ({
             <button
               type="button"
               onClick={() => setShowAndroidHelp(false)}
-              className="w-full rounded-md bg-[#143D2B] text-white font-medium py-2.5 text-sm cursor-pointer"
+              className="btn-primary"
             >
               Done
             </button>

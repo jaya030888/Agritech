@@ -9,14 +9,17 @@ import {
 } from '../services/authService';
 
 interface AuthViewProps {
+  lang?: 'en' | 'hi';
   initialMode?: 'login' | 'signup';
   onAuthSuccess: (user: AuthUser) => void;
 }
 
 export const AuthView: React.FC<AuthViewProps> = ({
+  lang = 'en',
   initialMode = 'login',
   onAuthSuccess,
 }) => {
+  const hi = lang === 'hi';
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
 
   // Login state
@@ -51,12 +54,27 @@ export const AuthView: React.FC<AuthViewProps> = ({
     }
   };
 
-  const handleFillDemo = (account: 'farmer' | 'buyer') => {
+  const handleQuickDemo = async (account: 'farmer' | 'buyer') => {
     const creds = DEMO_ACCOUNTS[account];
     setMode('login');
     setLoginEmail(creds.email);
     setLoginPassword(creds.password);
     setError(null);
+    setLoading(true);
+    try {
+      const res = await authService.login({
+        email: creds.email,
+        password: creds.password,
+        rememberMe: true,
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      onAuthSuccess(res.user);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -102,24 +120,58 @@ export const AuthView: React.FC<AuthViewProps> = ({
   };
 
   return (
-    <div className="max-w-md mx-auto py-4 sm:py-8 space-y-8">
-      <div className="bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-8 space-y-6">
-        <div className="space-y-1.5">
-          <p className="text-xs tracking-[0.1em] uppercase text-[#8C6D46] font-medium">
-            {mode === 'login' ? 'Sign In' : 'Create Account'}
-          </p>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#1A1D1B]">
-            {mode === 'login' ? 'Welcome back to MandiFair' : 'Join MandiFair Bihar'}
-          </h2>
-          <p className="text-xs text-[#5A5E59]">
+    <div className="max-w-lg mx-auto space-y-5">
+      {mode === 'login' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => handleQuickDemo('farmer')}
+            className="text-left rounded-2xl bg-[#143D2B] text-white p-5 min-h-32 cursor-pointer disabled:opacity-60"
+          >
+            <span className="text-3xl">🌾</span>
+            <span className="mt-2 block text-xl font-semibold">{hi ? 'मैं किसान हूँ' : 'I am a farmer'}</span>
+            <span className="block text-base text-[#D7E6DC]">{hi ? 'एक टैप में अंदर जाएँ' : 'Open in one tap'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => handleQuickDemo('buyer')}
+            className="text-left rounded-2xl bg-white border-2 border-[#143D2B] p-5 min-h-32 cursor-pointer disabled:opacity-60"
+          >
+            <span className="text-3xl">🏪</span>
+            <span className="mt-2 block text-xl font-semibold text-[#143D2B]">
+              {hi ? 'मैं खरीदार हूँ' : 'I am a buyer'}
+            </span>
+            <span className="block text-base text-[#3E433C]">{hi ? 'एक टैप में अंदर जाएँ' : 'Open in one tap'}</span>
+          </button>
+        </div>
+      )}
+
+      <div className="bg-white border border-[#D9D3C7] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 className="text-2xl font-semibold text-[#1A1D1B]">
             {mode === 'login'
-              ? 'Access your listings, buyer offers, and grade-locked contracts.'
-              : 'Choose your role to post listings or publish buyer grade prices.'}
+              ? hi
+                ? 'या अपना खाता खोलें'
+                : 'Or use your own account'
+              : hi
+                ? 'नया खाता बनाएँ'
+                : 'Create an account'}
+          </h2>
+          <p className="text-base text-[#3E433C] mt-1">
+            {mode === 'login'
+              ? hi
+                ? 'ईमेल और पासवर्ड से भी अंदर आ सकते हैं।'
+                : 'You can also sign in with email and password.'
+              : hi
+                ? 'बताएँ कि आप फसल बेचेंगे या खरीदेंगे।'
+                : 'Tell us if you sell crops or buy them.'}
           </p>
         </div>
 
         {error && (
-          <div className="rounded-md border border-[#C59B95] bg-[#FDF6F5] px-3.5 py-2.5 text-xs text-[#6B2D26]">
+          <div className="rounded-xl border border-[#C59B95] bg-[#FDF6F5] px-4 py-3 text-base text-[#6B2D26]">
             {error}
           </div>
         )}
@@ -127,24 +179,24 @@ export const AuthView: React.FC<AuthViewProps> = ({
         {mode === 'login' ? (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Email address</label>
+              <label className="block text-base font-medium mb-1.5">Email address</label>
               <input
                 type="email"
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 text-sm focus:border-[#143D2B] focus:outline-none"
+                className="field"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs text-[#5A5E59]">Password</label>
+                <label className="text-base font-medium">Password</label>
                 <button
                   type="button"
                   onClick={() => setForgotNotice((prev) => !prev)}
-                  className="text-xs text-[#143D2B] hover:underline cursor-pointer"
+                  className="text-base font-semibold text-[#143D2B] underline cursor-pointer"
                 >
                   Forgot password?
                 </button>
@@ -155,7 +207,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 pr-10 text-sm focus:border-[#143D2B] focus:outline-none"
+                  className="field pr-12"
                 />
                 <button
                   type="button"
@@ -174,12 +226,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#5A5E59] cursor-pointer">
+            <label className="flex items-center gap-3 text-base cursor-pointer min-h-12">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="rounded"
+                className="w-5 h-5"
               />
               Remember me on this phone
             </label>
@@ -187,13 +239,13 @@ export const AuthView: React.FC<AuthViewProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-3 text-sm transition cursor-pointer"
+              className="btn-primary"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
 
-            <p className="text-center text-xs text-[#5A5E59] pt-1">
+            <p className="text-center text-base text-[#3E433C]">
               New to MandiFair?{' '}
               <button
                 type="button"
@@ -210,58 +262,58 @@ export const AuthView: React.FC<AuthViewProps> = ({
         ) : (
           <form onSubmit={handleSignupSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Full name</label>
+              <label className="block text-base font-medium mb-1.5">Full name</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Rameshwar Prasad / Magadh FPO"
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 text-sm focus:border-[#143D2B] focus:outline-none"
+                className="field"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Email address</label>
+              <label className="block text-base font-medium mb-1.5">Email address</label>
               <input
                 type="email"
                 required
                 value={signupEmail}
                 onChange={(e) => setSignupEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 text-sm focus:border-[#143D2B] focus:outline-none"
+                className="field"
               />
             </div>
 
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1.5">Account role</label>
+              <label className="block text-base font-medium mb-1.5">{hi ? 'आप कौन हैं?' : 'Who are you?'}</label>
               <div className="grid grid-cols-2 gap-3">
                 {(['farmer', 'buyer'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setRole(r)}
-                    className={`rounded-md border py-2.5 text-xs font-medium capitalize cursor-pointer ${
+                    className={`min-h-14 rounded-xl border-2 text-base font-semibold cursor-pointer ${
                       role === r
                         ? 'border-[#143D2B] bg-[#143D2B] text-white'
                         : 'border-[#E2DDD2] bg-[#FAF8F4] text-[#1A1D1B]'
                     }`}
                   >
-                    {r === 'farmer' ? 'Farmer / FPO' : 'Buyer / Mill'}
+                    {r === 'farmer' ? (hi ? 'किसान' : 'Farmer') : hi ? 'खरीदार' : 'Buyer'}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Password</label>
+              <label className="block text-base font-medium mb-1.5">Password</label>
               <div className="relative">
                 <input
                   type={showSignupPw ? 'text' : 'password'}
                   required
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
-                  className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 pr-10 text-sm focus:border-[#143D2B] focus:outline-none"
+                  className="field pr-12"
                 />
                 <button
                   type="button"
@@ -291,26 +343,26 @@ export const AuthView: React.FC<AuthViewProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Confirm password</label>
+              <label className="block text-base font-medium mb-1.5">Confirm password</label>
               <input
                 type={showSignupPw ? 'text' : 'password'}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2.5 text-sm focus:border-[#143D2B] focus:outline-none"
+                className="field"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-3 text-sm transition cursor-pointer"
+              className="btn-primary"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
 
-            <p className="text-center text-xs text-[#5A5E59] pt-1">
+            <p className="text-center text-base text-[#3E433C]">
               Already have an account?{' '}
               <button
                 type="button"
@@ -353,10 +405,10 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleFillDemo(key)}
-                      className="text-[#143D2B] font-medium underline underline-offset-4 cursor-pointer"
+                      onClick={() => handleQuickDemo(key)}
+                      className="min-h-11 px-3 rounded-xl bg-[#143D2B] text-white font-semibold cursor-pointer"
                     >
-                      Fill demo credentials
+                      {hi ? 'इससे खोलें' : 'Open this'}
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2 text-[#5A5E59]">

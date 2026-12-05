@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 interface LandingSectionProps {
   lang: 'en' | 'hi';
   onGoToFarmer: () => void;
   onGoToBuyer: () => void;
   onGoToContracts: () => void;
+  onGoToResearch: () => void;
 }
 
 export const LandingSection: React.FC<LandingSectionProps> = ({
@@ -13,255 +14,210 @@ export const LandingSection: React.FC<LandingSectionProps> = ({
   onGoToFarmer,
   onGoToBuyer,
   onGoToContracts,
+  onGoToResearch,
 }) => {
-  const isHi = lang === 'hi';
+  const hi = lang === 'hi';
+
+  const offers = [
+    {
+      name: 'Nalanda Agro Rice Mill',
+      detail: hi ? '8 किमी · तुरंत UPI · शुल्क 0%' : '8 km · paid now · 0% fee',
+      quoted: '₹2,320',
+      cut: '₹20',
+      net: '₹2,300',
+      total: hi ? '100 क्विंटल पर ₹2,30,000' : '₹2,30,000 for 100 quintals',
+      best: true,
+    },
+    {
+      name: 'Bihar Sharif Bulk Trader',
+      detail: hi ? '18 किमी · 7 दिन बाद · शुल्क 1%' : '18 km · paid in 7 days · 1% fee',
+      quoted: '₹2,290',
+      cut: '₹102',
+      net: '₹2,188',
+      total: hi ? '100 क्विंटल पर ₹2,18,800' : '₹2,18,800 for 100 quintals',
+      best: false,
+    },
+    {
+      name: 'Patna Private Mandi',
+      detail: hi ? '45 किमी · 15 दिन बाद · शुल्क 2%' : '45 km · paid in 15 days · 2% fee',
+      quoted: '₹2,380',
+      cut: '₹232',
+      net: '₹2,148',
+      total: hi ? '100 क्विंटल पर ₹2,14,800' : '₹2,14,800 for 100 quintals',
+      best: false,
+    },
+  ];
 
   return (
-    <div className="space-y-0">
-      {/* 1. Hero Section — Warm Off-White, Editorial Serif, Generous Whitespace */}
-      <section className="py-10 sm:py-16 border-b border-[#E2DDD2]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <p className="text-xs tracking-[0.12em] uppercase text-[#8C6D46] font-medium">
-              {isHi
-                ? 'बिहार के किसानों और FPO के लिए पारदर्शी फसल बाज़ार'
-                : 'Bihar Crop Selling • Offline-First PWA'}
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#1A1D1B] leading-[1.15]">
-              {isHi
-                ? 'जांच से पहले ग्रेड का दाम तय करें, और हाथ में आने वाला शुद्ध पैसा देखें।'
-                : 'Know what you will actually receive before you load the tractor.'}
+    <div className="space-y-8">
+      <section className="space-y-4">
+        <p className="text-sm font-semibold text-[#8C6D46]">
+          {hi ? 'बिहार के किसान और फसल खरीदारों के लिए' : 'For Bihar farmers and crop buyers'}
+        </p>
+        <h1 className="font-editorial text-[2rem] sm:text-5xl font-medium text-[#1A1D1B] leading-[1.15]">
+          {hi
+            ? 'बेचने से पहले जानें, आपकी फसल की असली कीमत हाथ में कितनी मिलेगी।'
+            : 'Know what your crop is actually worth before you sell.'}
+        </h1>
+        <p className="text-lg text-[#3E433C] max-w-2xl">
+          {hi
+            ? 'ऊँचा लिखा दाम हमेशा ज़्यादा पैसा नहीं देता। भाड़ा, मंडी शुल्क और भुगतान की देरी काटकर असली दाम तुलना करें।'
+            : 'The highest written price is often not the most cash. We subtract transport, mandi fee, and the cost of waiting to be paid.'}
+        </p>
+      </section>
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onGoToFarmer}
+          className="text-left rounded-2xl bg-[#143D2B] text-white p-5 sm:p-6 min-h-36 cursor-pointer active:bg-[#0E2C1F]"
+        >
+          <span className="text-3xl" aria-hidden>
+            🌾
+          </span>
+          <span className="mt-3 block text-2xl font-semibold">
+            {hi ? 'मैं फसल बेचना चाहता हूँ' : 'I want to sell my crop'}
+          </span>
+          <span className="mt-1 block text-base text-[#D7E6DC]">
+            {hi ? 'धान, गेहूँ या मक्का डालें और ऑफ़र देखें' : 'Post paddy, wheat, or maize and compare offers'}
+          </span>
+          <span className="mt-4 inline-flex items-center gap-1 text-base font-semibold">
+            {hi ? 'बेचना शुरू करें' : 'Start selling'} <ArrowRight className="w-5 h-5" />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onGoToBuyer}
+          className="text-left rounded-2xl bg-white border-2 border-[#143D2B] p-5 sm:p-6 min-h-36 cursor-pointer active:bg-[#F2EFE7]"
+        >
+          <span className="text-3xl" aria-hidden>
+            🏪
+          </span>
+          <span className="mt-3 block text-2xl font-semibold text-[#143D2B]">
+            {hi ? 'मैं फसल खरीदना चाहता हूँ' : 'I want to buy crops'}
+          </span>
+          <span className="mt-1 block text-base text-[#3E433C]">
+            {hi
+              ? 'जांच से पहले ग्रेड A, B और最低 दाम लिख दें'
+              : 'Lock Grade A, Grade B, and your lowest price before the visit'}
+          </span>
+          <span className="mt-4 inline-flex items-center gap-1 text-base font-semibold text-[#143D2B]">
+            {hi ? 'दाम लगाएँ' : 'Post my prices'} <ArrowRight className="w-5 h-5" />
+          </span>
+        </button>
+      </section>
+
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {[
+          {
+            n: '1',
+            title: hi ? 'दाम पहले लिखें' : 'Price is written first',
+            body: hi
+              ? 'खरीदार ग्रेड A, ग्रेड B और सबसे कम दाम जांच से पहले तय करता है। बाद में मोलभाव नहीं।'
+              : 'The buyer sets Grade A, Grade B, and a floor price before anyone visits the grain.',
+          },
+          {
+            n: '2',
+            title: hi ? 'हाथ का पैसा देखें' : 'See cash in hand',
+            body: hi
+              ? 'दूरी का भाड़ा, मंडी शुल्क और उधार के दिन काटकर हर ऑफ़र की रैंकिंग होती है।'
+              : 'Each offer is ranked after distance, mandi charges, and days you wait for payment.',
+          },
+          {
+            n: '3',
+            title: hi ? 'मानें या अस्वीकार करें' : 'Accept or say no',
+            body: hi
+              ? 'जांच का ग्रेड दाम खुद तय करता है। दोनों मानें तभी फ़ोन नंबर खुलता है।'
+              : 'The inspected grade sets the price. Phone numbers open only after both sides agree.',
+          },
+        ].map((step) => (
+          <div key={step.n} className="rounded-2xl bg-white border border-[#D9D3C7] p-5">
+            <span className="grid place-items-center w-10 h-10 rounded-full bg-[#143D2B] text-white text-lg font-semibold">
+              {step.n}
+            </span>
+            <h2 className="mt-3 text-lg font-semibold text-[#1A1D1B]">{step.title}</h2>
+            <p className="mt-1 text-base text-[#3E433C]">{step.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-semibold text-[#1A1D1B]">
+              {hi ? 'नालंदा, 100 क्विंटल धान' : 'Nalanda, 100 quintals of paddy'}
             </h2>
-            <p className="text-base sm:text-lg text-[#5A5E59] max-w-xl leading-relaxed">
-              {isHi
-                ? 'खरीदार जांच से पहले ग्रेड A, B और फ्लोर दाम तय करते हैं। भाड़ा, मंडी शुल्क और देरी की कटौती के बाद हर ऑफ़र की सीधी तुलना करें।'
-                : 'Compare buyer offers by net payout after transport, mandi fees, and payment delay — with Grade A, Grade B, and floor prices locked before inspection.'}
+            <p className="text-base text-[#3E433C]">
+              {hi
+                ? 'सबसे ऊँचा लिखा दाम तीसरे नंबर पर है। पास की मिल ज़्यादा पैसा देती है।'
+                : 'The highest written price finishes last. The nearby mill pays more.'}
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button
-                type="button"
-                onClick={onGoToFarmer}
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white px-6 py-3.5 text-sm font-medium transition cursor-pointer"
-              >
-                {isHi ? 'फसल बेचें और शुद्ध ऑफ़र देखें' : 'Compare Net Offers (Farmer / FPO)'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onGoToBuyer}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-[#143D2B] text-[#143D2B] hover:bg-[#F2EFE7] px-6 py-3.5 text-sm font-medium transition cursor-pointer"
-              >
-                {isHi ? 'खरीदार ग्रेड दाम प्रकाशित करें' : 'Publish Buyer Grade Prices'}
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <figure className="overflow-hidden rounded-md border border-[#E2DDD2] bg-[#F2EFE7]">
-              <img
-                src="/hero-field.svg"
-                alt="Minimalist illustration of Bihar paddy fields and grain harvest"
-                className="w-full h-auto block"
-              />
-              <figcaption className="px-4 py-2.5 text-xs text-[#5A5E59] border-t border-[#E2DDD2]">
-                {isHi
-                  ? 'ऑफ़लाइन-प्रथम: बिना इंटरनेट के भी लिस्टिंग और शुद्ध भुगतान गणना काम करती है।'
-                  : 'Designed for basic Android phones and patchy rural connectivity.'}
-              </figcaption>
-            </figure>
           </div>
         </div>
-      </section>
 
-      {/* 2. How It Works — Alternating Tinted Band, Clean 3-Column Typographic Layout */}
-      <section className="py-12 sm:py-16 bg-[#F2EFE7] -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-[#E2DDD2]">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-10">
-            <p className="text-xs tracking-[0.12em] uppercase text-[#8C6D46] font-medium mb-2">
-              {isHi ? 'तीन सरल चरण' : 'How It Works'}
-            </p>
-            <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-[#1A1D1B]">
-              {isHi
-                ? 'कोई अनदेखी कटौती नहीं। जांच के बाद कोई मोलभाव नहीं।'
-                : 'No hidden deductions. No renegotiation after the trip.'}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-[#E2DDD2] pt-8">
-            <div className="space-y-2">
-              <span className="font-editorial text-2xl text-[#143D2B]">01</span>
-              <h4 className="text-base font-medium text-[#1A1D1B]">
-                {isHi ? 'जांच से पहले ग्रेड दाम लॉक' : 'Buyers lock grade prices upfront'}
-              </h4>
-              <p className="text-sm text-[#5A5E59] leading-relaxed">
-                {isHi
-                  ? 'खरीदार ग्रेड A, ग्रेड B और न्यूनतम फ्लोर नियम पहले ही प्रकाशित करते हैं।'
-                  : 'Every buyer publishes Grade A, Grade B, and a Floor rule before sampling or farm visit.'}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <span className="font-editorial text-2xl text-[#143D2B]">02</span>
-              <h4 className="text-base font-medium text-[#1A1D1B]">
-                {isHi ? 'शुद्ध भुगतान की सीधी तुलना' : 'Offers ranked by net payout'}
-              </h4>
-              <p className="text-sm text-[#5A5E59] leading-relaxed">
-                {isHi
-                  ? 'दूरी का भाड़ा, मंडी शुल्क और भुगतान देरी घटाकर असल में मिलने वाला दाम दिखाया जाता है।'
-                  : 'Distance transport, mandi fees, and credit-delay costs are deducted so you see actual cash in hand.'}
-              </p>
-            </div>
-            <div className="space-y-2">
-              <span className="font-editorial text-2xl text-[#143D2B]">03</span>
-              <h4 className="text-base font-medium text-[#1A1D1B]">
-                {isHi ? 'जांच, स्वीकार या विवाद रिकॉर्ड' : 'Inspect, accept, or dispute'}
-              </h4>
-              <p className="text-sm text-[#5A5E59] leading-relaxed">
-                {isHi
-                  ? 'जांचा गया ग्रेड दर्ज होते ही दाम अपने-आप तय होता है। सहमति पर ही फ़ोन नंबर दिखता है।'
-                  : 'The recorded grade sets the price automatically. Phone numbers unlock only after both sides agree.'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Live Net-Payout vs Headline Preview — Clean Editorial Table */}
-      <section className="py-12 sm:py-16 border-b border-[#E2DDD2]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-5 space-y-3">
-            <p className="text-xs tracking-[0.12em] uppercase text-[#8C6D46] font-medium">
-              {isHi ? 'उदाहरण तुलना (सीडेड डेटा)' : 'Sample Comparison (Seeded Demo)'}
-            </p>
-            <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-[#1A1D1B]">
-              {isHi
-                ? 'सबसे ऊंचा घोषित दाम हमेशा सबसे ज़्यादा पैसा नहीं देता।'
-                : 'The highest headline price rarely leaves the most in hand.'}
-            </h3>
-            <p className="text-sm text-[#5A5E59] leading-relaxed">
-              {isHi
-                ? 'नालंदा FPO (100 क्विंटल धान) के लिए दूरी और शुल्क जोड़ने पर पास की मिल ₹152/क्विंटल ज़्यादा शुद्ध भुगतान देती है।'
-                : 'For 100 Q Paddy in Nalanda, a nearby rice mill paying ₹2,320 with immediate UPI nets ₹152/Q more than a distant mandi quoting ₹2,380.'}
-            </p>
-            <button
-              type="button"
-              onClick={onGoToFarmer}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#143D2B] underline underline-offset-4 hover:text-[#0E2C1F] pt-1 cursor-pointer"
+        <div className="space-y-3">
+          {offers.map((offer) => (
+            <article
+              key={offer.name}
+              className={`rounded-2xl p-5 ${
+                offer.best ? 'bg-[#143D2B] text-white' : 'bg-white border border-[#D9D3C7]'
+              }`}
             >
-              {isHi ? 'लाइव कैलकुलेटर खोलें' : 'Open interactive net-payout calculator'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="lg:col-span-7 overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-[#1A1D1B] text-xs uppercase tracking-wider text-[#5A5E59]">
-                  <th className="py-3 pr-4 font-medium">Buyer (Sample)</th>
-                  <th className="py-3 px-3 font-medium">Headline</th>
-                  <th className="py-3 px-3 font-medium">Deductions</th>
-                  <th className="py-3 pl-3 font-medium text-right">Net in Hand</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2DDD2]">
-                <tr className="bg-[#143D2B]/[0.04]">
-                  <td className="py-3.5 pr-4 font-medium text-[#1A1D1B]">
-                    Nalanda Agro Rice Mill
-                    <span className="block text-xs text-[#5A5E59] font-normal">
-                      8 km • Immediate UPI • 0% fee
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-3 text-[#5A5E59]">₹2,320/Q</td>
-                  <td className="py-3.5 px-3 text-[#8C6D46]">-₹20/Q</td>
-                  <td className="py-3.5 pl-3 text-right font-semibold text-[#143D2B]">
-                    ₹2,300/Q (#1)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 pr-4 font-medium text-[#1A1D1B]">
-                    Bihar Sharif Bulk Trader
-                    <span className="block text-xs text-[#5A5E59] font-normal">
-                      18 km • 7-Day Credit • 1% fee
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-3 text-[#5A5E59]">₹2,290/Q</td>
-                  <td className="py-3.5 px-3 text-[#8C6D46]">-₹102/Q</td>
-                  <td className="py-3.5 pl-3 text-right font-medium text-[#1A1D1B]">
-                    ₹2,188/Q (#2)
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3.5 pr-4 font-medium text-[#1A1D1B]">
-                    Patna Private Mandi
-                    <span className="block text-xs text-[#5A5E59] font-normal">
-                      45 km • 15-Day Credit • 2% fee
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-3 text-[#5A5E59]">₹2,380/Q</td>
-                  <td className="py-3.5 px-3 text-[#8C6D46]">-₹232/Q</td>
-                  <td className="py-3.5 pl-3 text-right font-medium text-[#5A5E59]">
-                    ₹2,148/Q (#3)
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className={`text-sm font-semibold ${offer.best ? 'text-[#D7E6DC]' : 'text-[#8C6D46]'}`}>
+                    {offer.best ? (hi ? 'सबसे अच्छा' : 'Best money') : hi ? 'कम पैसा' : 'Less in hand'}
+                  </p>
+                  <h3 className="text-xl font-semibold">{offer.name}</h3>
+                  <p className={`text-sm ${offer.best ? 'text-[#D7E6DC]' : 'text-[#3E433C]'}`}>{offer.detail}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`text-sm ${offer.best ? 'text-[#D7E6DC]' : 'text-[#3E433C]'}`}>
+                    {hi ? 'हाथ में / क्विंटल' : 'In hand / quintal'}
+                  </p>
+                  <p className="money text-3xl font-semibold">{offer.net}</p>
+                </div>
+              </div>
+              <p className={`mt-3 text-base ${offer.best ? 'text-[#E7F0EA]' : 'text-[#3E433C]'}`}>
+                {hi ? 'लिखा दाम' : 'Written price'} {offer.quoted}
+                {' · '}
+                {hi ? 'कटाई' : 'Cut'} {offer.cut}
+                {' · '}
+                {offer.total}
+              </p>
+            </article>
+          ))}
         </div>
+
+        <button type="button" onClick={onGoToFarmer} className="btn-primary sm:max-w-sm">
+          {hi ? 'अपनी फसल पर यह हिसाब खोलें' : 'Run this sum for my crop'}
+          <ArrowRight className="w-5 h-5" />
+        </button>
       </section>
 
-      {/* 4. Trust & Transparency Section */}
-      <section className="py-12 sm:py-14">
-        <div className="max-w-4xl">
-          <div className="flex items-center gap-2 text-xs tracking-[0.12em] uppercase text-[#8C6D46] font-medium mb-2">
-            <ShieldCheck className="w-4 h-4 text-[#143D2B]" />
-            {isHi ? 'विश्वास और पारदर्शिता' : 'Trust & Transparency'}
-          </div>
-          <h3 className="font-editorial text-2xl font-medium text-[#1A1D1B] mb-6">
-            {isHi
-              ? 'स्पष्ट सीमाएँ, मानव निर्णय और सुरक्षित संपर्क।'
-              : 'Clear boundaries, human decisions, and honest data labels.'}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 text-sm text-[#5A5E59]">
-            <div className="flex items-start gap-2.5">
-              <Check className="w-4 h-4 text-[#143D2B] shrink-0 mt-1" />
-              <span>
-                <strong className="text-[#1A1D1B] font-medium">AI assists, humans decide:</strong>{' '}
-                Photo pre-grading is strictly an unverified estimate. Physical inspection and
-                seller acceptance set the outcome.
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Check className="w-4 h-4 text-[#143D2B] shrink-0 mt-1" />
-              <span>
-                <strong className="text-[#1A1D1B] font-medium">Seeded data labelled:</strong>{' '}
-                Reference MSP and Bihar market ranges carry explicit sources, dates, and sample
-                badges.
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Check className="w-4 h-4 text-[#143D2B] shrink-0 mt-1" />
-              <span>
-                <strong className="text-[#1A1D1B] font-medium">Phone numbers gated:</strong>{' '}
-                Contact details stay masked until both parties agree on the inspected contract.
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Check className="w-4 h-4 text-[#143D2B] shrink-0 mt-1" />
-              <span>
-                <strong className="text-[#1A1D1B] font-medium">KVK agronomy notice:</strong>{' '}
-                Storage or drying guidance always directs farmers to consult their local KVK or
-                agriculture officer.
-              </span>
-            </div>
-          </div>
-          <div className="pt-6">
-            <button
-              type="button"
-              onClick={onGoToContracts}
-              className="text-sm font-medium text-[#143D2B] underline underline-offset-4 hover:text-[#0E2C1F] cursor-pointer"
-            >
-              {isHi ? 'सक्रिय अनुबंध और जांच रिकॉर्ड देखें →' : 'Inspect saved deal records →'}
-            </button>
-          </div>
+      <section className="rounded-2xl bg-[#EFEADF] p-5 space-y-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-[#1A1D1B]">
+          <ShieldCheck className="w-5 h-5 text-[#143D2B]" />
+          {hi ? 'भरोसे की बात' : 'What you can trust'}
+        </h2>
+        <ul className="space-y-2 text-base text-[#1A1D1B]">
+          <li>{hi ? 'फोटो का अनुमान सिर्फ मदद है। असली ग्रेड जांच पर तय होता है।' : 'A photo estimate is only a hint. The real grade is set at inspection.'}</li>
+          <li>{hi ? 'MSP और मंडी रेंज पर स्रोत और तारीख लिखी है। ये नमूना आंकड़े हैं।' : 'MSP and market ranges show a source and date. They are sample figures.'}</li>
+          <li>{hi ? 'फ़ोन नंबर तब तक छिपा रहता है जब तक दोनों सौदा न मान लें।' : 'Phone numbers stay hidden until both sides accept the deal.'}</li>
+          <li>{hi ? 'सुखाने या दवाई की सलाह के लिए अपने KVK अधिकारी से पूछें।' : 'For drying or treatment advice, ask your local KVK officer.'}</li>
+        </ul>
+        <div className="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="button" onClick={onGoToContracts} className="btn-secondary sm:max-w-xs">
+            {hi ? 'चल रहे सौदे देखें' : 'See open deals'}
+          </button>
+          <button
+            type="button"
+            onClick={onGoToResearch}
+            className="min-h-12 px-2 text-base font-semibold text-[#143D2B] underline underline-offset-4 text-left cursor-pointer"
+          >
+            {hi ? 'शोध और सीमाएँ' : 'Research and limits'}
+          </button>
         </div>
       </section>
     </div>

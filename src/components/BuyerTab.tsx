@@ -1,18 +1,25 @@
 import React, { useState } from 'react';
-import { Lock, MapPin } from 'lucide-react';
 import { BIHAR_DISTRICTS, CROPS } from '../data/seedData';
 import { validateBuyerRequirementWarnings } from '../services/matching';
-import type { BuyerRequirement, CropType, PaymentTermType } from '../types';
+import type { BuyerRequirement, CropType, Language, PaymentTermType } from '../types';
 import { GradeScheduleBar } from './ui/GradeScheduleBar';
 import { WarningBanner } from './ui/WarningBanner';
 
 interface BuyerTabProps {
   t: Record<string, string>;
+  lang: Language;
   requirements: BuyerRequirement[];
   onAddRequirement: (req: BuyerRequirement) => void;
 }
 
-export const BuyerTab: React.FC<BuyerTabProps> = ({ t, requirements, onAddRequirement }) => {
+const CROP_ICONS: Record<CropType, string> = {
+  Paddy: '🌾',
+  Wheat: '🌿',
+  Maize: '🌽',
+};
+
+export const BuyerTab: React.FC<BuyerTabProps> = ({ t, lang, requirements, onAddRequirement }) => {
+  const hi = lang === 'hi';
   const [buyerName, setBuyerName] = useState('');
   const [buyerType, setBuyerType] = useState<BuyerRequirement['buyerType']>('Rice Mill');
   const [buyerPhone, setBuyerPhone] = useState('+91 99342 00112');
@@ -29,15 +36,29 @@ export const BuyerTab: React.FC<BuyerTabProps> = ({ t, requirements, onAddRequir
   );
   const [paymentTerms, setPaymentTerms] = useState<PaymentTermType>('Immediate UPI/Cash');
   const [mandiFeePct, setMandiFeePct] = useState(0);
+  const [saved, setSaved] = useState(false);
 
   const creditCostPct =
     paymentTerms === 'Immediate UPI/Cash' ? 0 : paymentTerms === '7-Day Credit' ? 1.5 : 3.0;
 
-  const warnings = validateBuyerRequirementWarnings(
-    crop,
-    { A: priceA, B: priceB },
-    floorPrice,
-  );
+  const warnings = validateBuyerRequirementWarnings(crop, { A: priceA, B: priceB }, floorPrice);
+
+  const cropName = (value: CropType) =>
+    hi ? (value === 'Paddy' ? 'धान' : value === 'Wheat' ? 'गेहूँ' : 'मक्का') : value;
+
+  const buyerTypes: BuyerRequirement['buyerType'][] = ['Rice Mill', 'Private Mandi', 'Bulk Trader'];
+  const buyerTypeLabel = (value: BuyerRequirement['buyerType']) => {
+    if (!hi) return value;
+    if (value === 'Rice Mill') return 'राइस मिल';
+    if (value === 'Private Mandi') return 'प्राइवेट मंडी';
+    return 'थोक व्यापारी';
+  };
+
+  const payments: { value: PaymentTermType; label: string }[] = [
+    { value: 'Immediate UPI/Cash', label: hi ? 'तुरंत UPI / नकद' : 'Pay now (UPI or cash)' },
+    { value: '7-Day Credit', label: hi ? '7 दिन बाद' : 'Pay in 7 days' },
+    { value: '15-Day Credit', label: hi ? '15 दिन बाद' : 'Pay in 15 days' },
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,247 +84,205 @@ export const BuyerTab: React.FC<BuyerTabProps> = ({ t, requirements, onAddRequir
     };
     onAddRequirement(newReq);
     setBuyerName('');
+    setSaved(true);
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div className="lg:col-span-5 bg-white border border-[#E2DDD2] rounded-lg p-6 sm:p-7">
-        <div className="flex items-center gap-2 text-xs tracking-[0.1em] uppercase text-[#8C6D46] font-medium mb-1">
-          <Lock className="w-3.5 h-3.5 text-[#143D2B]" />
-          Pre-Inspection Contract
-        </div>
-        <h2 className="font-editorial text-2xl font-medium text-[#1A1D1B] mb-5">
-          Publish Buyer Grade Offer
-        </h2>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.buyerName}</label>
-              <input
-                type="text"
-                value={buyerName}
-                onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="e.g. Rajgir Agro Mill"
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.buyerType}</label>
-              <select
-                value={buyerType}
-                onChange={(e) =>
-                  setBuyerType(e.target.value as BuyerRequirement['buyerType'])
-                }
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-              >
-                <option value="Rice Mill">Rice Mill</option>
-                <option value="Private Mandi">Private Mandi</option>
-                <option value="Bulk Trader">Bulk Trader</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.district}</label>
-              <select
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              >
-                {BIHAR_DISTRICTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.distanceKm}</label>
-              <input
-                type="number"
-                min={0}
-                value={distanceKm}
-                onChange={(e) => setDistanceKm(Number(e.target.value))}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.crop}</label>
-              <select
-                value={crop}
-                onChange={(e) => setCrop(e.target.value as CropType)}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              >
-                {CROPS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.paymentTerms}</label>
-              <select
-                value={paymentTerms}
-                onChange={(e) => setPaymentTerms(e.target.value as PaymentTermType)}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              >
-                <option value="Immediate UPI/Cash">Immediate UPI/Cash (0%)</option>
-                <option value="7-Day Credit">7-Day Credit (1.5% cost)</option>
-                <option value="15-Day Credit">15-Day Credit (3% cost)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.mandiFeePct}</label>
-              <input
-                type="number"
-                step="0.5"
-                min={0}
-                max={10}
-                value={mandiFeePct}
-                onChange={(e) => setMandiFeePct(Number(e.target.value))}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.minQty}</label>
-              <input
-                type="number"
-                min={1}
-                value={minQty}
-                onChange={(e) => setMinQty(Number(e.target.value))}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.maxQty}</label>
-              <input
-                type="number"
-                min={1}
-                value={maxQty}
-                onChange={(e) => setMaxQty(Number(e.target.value))}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">Phone</label>
-              <input
-                type="text"
-                value={buyerPhone}
-                onChange={(e) => setBuyerPhone(e.target.value)}
-                className="w-full rounded-md border border-[#E2DDD2] bg-[#FAF8F4] px-2.5 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="rounded-md bg-[#F2EFE7] border border-[#E2DDD2] p-4 space-y-3">
-            <div className="text-xs font-medium text-[#143D2B]">{t.gradePricesLocked}</div>
-            <div className="grid grid-cols-3 gap-2.5">
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1">Grade A (₹/Q)</label>
-                <input
-                  type="number"
-                  value={priceA}
-                  onChange={(e) => setPriceA(Number(e.target.value))}
-                  className="w-full rounded border border-[#E2DDD2] bg-white px-2.5 py-1.5 text-sm font-medium"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#5A5E59] mb-1">Grade B (₹/Q)</label>
-                <input
-                  type="number"
-                  value={priceB}
-                  onChange={(e) => setPriceB(Number(e.target.value))}
-                  className="w-full rounded border border-[#E2DDD2] bg-white px-2.5 py-1.5 text-sm font-medium"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[#8C2D19] mb-1">Floor (₹/Q)</label>
-                <input
-                  type="number"
-                  value={floorPrice}
-                  onChange={(e) => setFloorPrice(Number(e.target.value))}
-                  className="w-full rounded border border-[#C59B95] bg-white px-2.5 py-1.5 text-sm font-medium text-[#8C2D19]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs text-[#5A5E59] mb-1">{t.floorRuleInput}</label>
-              <input
-                type="text"
-                value={floorRule}
-                onChange={(e) => setFloorRule(e.target.value)}
-                className="w-full rounded border border-[#E2DDD2] bg-white px-2.5 py-1.5 text-xs"
-              />
-            </div>
-
-            <WarningBanner warnings={warnings} />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-md bg-[#143D2B] hover:bg-[#0E2C1F] text-white font-medium py-3 px-4 text-sm transition cursor-pointer"
-          >
-            {t.publishRequirement}
-          </button>
-        </form>
-      </div>
-
-      <div className="lg:col-span-7 space-y-4">
-        <div className="border-b border-[#E2DDD2] pb-3">
-          <h3 className="font-editorial text-2xl font-medium text-[#1A1D1B]">
-            Buyer Requirements Marketplace
-          </h3>
-          <p className="text-xs text-[#5A5E59]">
-            Published grade-to-price schedules, quality floor rules, and payment terms.
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <form
+        onSubmit={handleSubmit}
+        className="lg:col-span-5 bg-white border border-[#D9D3C7] rounded-2xl p-4 sm:p-6 space-y-5"
+      >
+        <div>
+          <h2 className="text-2xl font-semibold text-[#1A1D1B]">
+            {hi ? 'खरीद का दाम लिखें' : 'Write the price you will pay'}
+          </h2>
+          <p className="mt-1 text-base text-[#3E433C]">
+            {hi
+              ? 'जांच से पहले ग्रेड A, ग्रेड B और सबसे कम दाम लॉक हो जाता है। बाद में मोलभाव नहीं।'
+              : 'Grade A, Grade B, and the lowest price lock before inspection. No bargaining after the visit.'}
           </p>
         </div>
 
-        <div className="divide-y divide-[#E2DDD2] border border-[#E2DDD2] rounded-lg bg-white">
+        {saved && (
+          <div className="rounded-xl bg-[#EDF2EE] px-4 py-3 text-base text-[#143D2B]">
+            {hi ? 'दाम लग गया। किसान अब इसे तुलना में देखेंगे।' : 'Price posted. Farmers can compare it now.'}
+          </div>
+        )}
+
+        <div className="space-y-2">
+          <span className="block text-base font-medium">{hi ? 'कौन सी फसल खरीदेंगे?' : 'Which crop are you buying?'}</span>
+          <div className="grid grid-cols-3 gap-2">
+            {CROPS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCrop(c)}
+                className={`min-h-20 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                  crop === c ? 'border-[#143D2B] bg-[#EDF2EE]' : 'border-[#D9D3C7] bg-white'
+                }`}
+              >
+                <span className="text-2xl">{CROP_ICONS[c]}</span>
+                <span className="text-base font-semibold">{cropName(c)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[#F4F1EA] p-4 space-y-3">
+          <p className="text-base font-semibold text-[#143D2B]">
+            {hi ? 'प्रति क्विंटल दाम (₹)' : 'Price per quintal (₹)'}
+          </p>
+          <label className="block">
+            <span className="block text-base mb-1">{hi ? 'ग्रेड A — बढ़िया अनाज' : 'Grade A — best grain'}</span>
+            <input type="number" inputMode="numeric" value={priceA} onChange={(e) => setPriceA(Number(e.target.value))} className="field money text-xl font-semibold" />
+          </label>
+          <label className="block">
+            <span className="block text-base mb-1">{hi ? 'ग्रेड B — साधारण अनाज' : 'Grade B — ordinary grain'}</span>
+            <input type="number" inputMode="numeric" value={priceB} onChange={(e) => setPriceB(Number(e.target.value))} className="field money text-xl font-semibold" />
+          </label>
+          <label className="block">
+            <span className="block text-base mb-1">{hi ? 'सबसे कम दाम — इससे नीचे नहीं खरीदेंगे' : 'Lowest price — you will not buy below this'}</span>
+            <input type="number" inputMode="numeric" value={floorPrice} onChange={(e) => setFloorPrice(Number(e.target.value))} className="field money text-xl font-semibold text-[#8C2D19]" />
+          </label>
+          <label className="block">
+            <span className="block text-base mb-1">{hi ? 'कब मना करेंगे?' : 'When will you refuse the lot?'}</span>
+            <input type="text" value={floorRule} onChange={(e) => setFloorRule(e.target.value)} className="field" />
+          </label>
+          <WarningBanner warnings={warnings} />
+        </div>
+
+        <div className="space-y-2">
+          <span className="block text-base font-medium">{hi ? 'पैसा कब देंगे?' : 'When will you pay?'}</span>
+          <div className="grid grid-cols-1 gap-2">
+            {payments.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setPaymentTerms(item.value)}
+                className={`min-h-12 rounded-xl border-2 px-4 text-left text-base font-semibold cursor-pointer ${
+                  paymentTerms === item.value
+                    ? 'border-[#143D2B] bg-[#143D2B] text-white'
+                    : 'border-[#D9D3C7] bg-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="block">
+          <span className="block text-base font-medium mb-1.5">{t.mandiFeePct}</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.5"
+            min={0}
+            max={10}
+            value={mandiFeePct}
+            onChange={(e) => setMandiFeePct(Number(e.target.value))}
+            className="field"
+          />
+        </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block">
+            <span className="block text-base font-medium mb-1.5">{t.district}</span>
+            <select value={district} onChange={(e) => setDistrict(e.target.value)} className="field">
+              {BIHAR_DISTRICTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-base font-medium mb-1.5">
+              {hi ? 'किसान से दूरी (किमी)' : 'Distance from the farmer (km)'}
+            </span>
+            <input type="number" inputMode="numeric" min={0} value={distanceKm} onChange={(e) => setDistanceKm(Number(e.target.value))} className="field" />
+          </label>
+          <label className="block">
+            <span className="block text-base font-medium mb-1.5">{hi ? 'कम से कम क्विंटल' : 'Minimum quintals'}</span>
+            <input type="number" inputMode="numeric" min={1} value={minQty} onChange={(e) => setMinQty(Number(e.target.value))} className="field" />
+          </label>
+          <label className="block">
+            <span className="block text-base font-medium mb-1.5">{hi ? 'ज़्यादा से ज़्यादा क्विंटल' : 'Maximum quintals'}</span>
+            <input type="number" inputMode="numeric" min={1} value={maxQty} onChange={(e) => setMaxQty(Number(e.target.value))} className="field" />
+          </label>
+        </div>
+
+        <div className="space-y-2">
+          <span className="block text-base font-medium">{hi ? 'आप कौन हैं?' : 'What kind of buyer are you?'}</span>
+          <div className="grid grid-cols-1 gap-2">
+            {buyerTypes.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setBuyerType(type)}
+                className={`min-h-12 rounded-xl border-2 px-4 text-base font-semibold cursor-pointer ${
+                  buyerType === type ? 'border-[#143D2B] bg-[#EDF2EE] text-[#143D2B]' : 'border-[#D9D3C7] bg-white'
+                }`}
+              >
+                {buyerTypeLabel(type)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="block">
+          <span className="block text-base font-medium mb-1.5">{hi ? 'मिल या व्यापार का नाम' : 'Mill or business name'}</span>
+          <input
+            type="text"
+            value={buyerName}
+            onChange={(e) => setBuyerName(e.target.value)}
+            placeholder={hi ? 'जैसे राजगीर एग्रो मिल' : 'e.g. Rajgir Agro Mill'}
+            className="field"
+          />
+        </label>
+        <label className="block">
+          <span className="block text-base font-medium mb-1.5">{hi ? 'फ़ोन (सौदा मानने के बाद खुलेगा)' : 'Phone (opens after the deal is accepted)'}</span>
+          <input type="tel" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="field" />
+        </label>
+
+        <button type="submit" className="btn-primary">
+          {hi ? 'दाम लॉक करें और लगाएँ' : 'Lock prices and publish'}
+        </button>
+      </form>
+
+      <section className="lg:col-span-7 space-y-3">
+        <h3 className="text-2xl font-semibold">{hi ? 'लगे हुए दाम' : 'Prices already posted'}</h3>
+        <p className="text-base text-[#3E433C]">
+          {hi
+            ? 'किसान इन्हीं दामों की तुलना करते हैं। ग्रेड बदलने पर दाम अपने आप बदलता है।'
+            : 'Farmers compare these prices. The grade chosen at inspection picks the price.'}
+        </p>
+        <div className="space-y-3">
           {requirements.map((req) => (
-            <div key={req.id} className="p-5 sm:p-6 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+            <article key={req.id} className="rounded-2xl bg-white border border-[#D9D3C7] p-4 sm:p-5 space-y-3">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h4 className="font-editorial text-xl font-medium text-[#1A1D1B]">
-                    {req.buyerName}
-                  </h4>
-                  <div className="text-xs text-[#5A5E59] flex flex-wrap items-center gap-2 mt-0.5">
-                    <span className="font-medium text-[#143D2B]">{req.crop}</span>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3" /> {req.district} ({req.distanceKm} km)
-                    </span>
-                    <span>·</span>
-                    <span>{req.minQuantityQuintals}–{req.maxQuantityQuintals} Q</span>
-                    <span>·</span>
-                    <span>{req.paymentTerms}</span>
-                    <span>·</span>
-                    <span>Fee {req.mandiFeePct}%</span>
-                  </div>
+                  <h4 className="text-xl font-semibold">{req.buyerName}</h4>
+                  <p className="text-base text-[#3E433C]">
+                    {CROP_ICONS[req.crop]} {cropName(req.crop)} · {req.district} · {req.distanceKm} km
+                  </p>
+                  <p className="text-base text-[#3E433C]">
+                    {req.minQuantityQuintals}–{req.maxQuantityQuintals} {hi ? 'क्विंटल' : 'quintals'} · {req.paymentTerms}
+                  </p>
                 </div>
-                <span className="text-[11px] text-[#8C6D46] font-medium">
+                <span className="text-sm font-semibold text-[#8C6D46]">
                   {req.isSeeded ? t.seededBadge : t.userCreatedBadge}
                 </span>
               </div>
-
               <GradeScheduleBar gradePrices={req.gradePrices} floorPrice={req.floorPrice} />
-
-              <p className="text-xs text-[#5A5E59]">
-                <strong className="text-[#1A1D1B] font-medium">Floor Rule:</strong> {req.floorRule}
+              <p className="text-base text-[#3E433C]">
+                <span className="font-semibold text-[#1A1D1B]">{hi ? 'मना करेंगे जब:' : 'Will refuse if:'}</span> {req.floorRule}
               </p>
-            </div>
+            </article>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

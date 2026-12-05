@@ -17,8 +17,9 @@
     background-color: var(--bg-paper);
     color: var(--ink);
     font-family: 'DM Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -33,6 +34,95 @@
   h3,
   .font-editorial {
     font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    scroll-margin-bottom: 6rem;
+  }
+}
+
+@layer components {
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    border-radius: 0.875rem;
+    border: 1.5px solid #cfc8b8;
+    background: #fff;
+    padding: 0.75rem 0.95rem;
+    font-size: 1rem;
+    color: #1a1d1b;
+  }
+
+  .field:focus {
+    outline: 2px solid #143d2b;
+    outline-offset: 1px;
+    border-color: #143d2b;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    min-height: 3.25rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.875rem;
+    background: #143d2b;
+    padding: 0.85rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .btn-primary:active {
+    background: #0e2c1f;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    min-height: 3.25rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.875rem;
+    border: 1.5px solid #143d2b;
+    background: #fff;
+    padding: 0.85rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: #143d2b;
+    cursor: pointer;
+  }
+
+  .btn-secondary:active {
+    background: #f2efe7;
+  }
+
+  .money {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
   }
 }
