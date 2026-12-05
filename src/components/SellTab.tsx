@@ -9,7 +9,6 @@ import {
   Plus,
   RefreshCw,
   Save,
-  Sparkles,
   Truck,
   WifiOff,
 } from 'lucide-react';
@@ -51,12 +50,6 @@ interface SellTabProps {
     requestType: 'sample' | 'visit',
   ) => void;
 }
-
-const CROP_ICONS: Record<CropType, string> = {
-  Paddy: '🌾',
-  Wheat: '🌿',
-  Maize: '🌽',
-};
 
 const BIHAR_VILLAGES: Record<string, string[]> = {
   Nalanda: ['Harnaut', 'Asthawan', 'Rajgir', 'Chandi', 'Bihar Sharif'],
@@ -266,8 +259,7 @@ export const SellTab: React.FC<SellTabProps> = ({
               {hi ? 'पूरे लॉट पर' : 'For the full lot'}: ₹
               {bestMatch.payout.totalNetPayout.toLocaleString('en-IN')}
             </p>
-            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[#E8DFC8]">
-              <Sparkles className="w-4 h-4" />
+            <p className="mt-2 text-sm text-[#E8DFC8]">
               {t.aiEstimateBadge}: {activeListing.aiPreGrade.gradeRange}
             </p>
           </div>
@@ -339,7 +331,6 @@ export const SellTab: React.FC<SellTabProps> = ({
                       : 'border-[#D9D3C7] bg-white'
                   }`}
                 >
-                  <span className="text-4xl">{CROP_ICONS[c]}</span>
                   <span className="text-lg font-semibold">{cropName(c)}</span>
                 </button>
               ))}
@@ -739,7 +730,7 @@ export const SellTab: React.FC<SellTabProps> = ({
                   }`}
                 >
                   <div className="text-lg font-semibold">
-                    {CROP_ICONS[lst.crop]} {cropName(lst.crop)}
+                    {cropName(lst.crop)}
                   </div>
                   <div className="text-base">{lst.quantityQuintals} {hi ? 'क्विंटल' : 'qtl'}</div>
                   <div className="text-sm text-[#3E433C] mt-1 inline-flex items-center gap-1">

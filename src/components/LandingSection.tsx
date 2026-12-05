@@ -72,10 +72,7 @@ export const LandingSection: React.FC<LandingSectionProps> = ({
           onClick={onGoToFarmer}
           className="text-left rounded-2xl bg-[#143D2B] text-white p-5 sm:p-6 min-h-36 cursor-pointer active:bg-[#0E2C1F]"
         >
-          <span className="text-3xl" aria-hidden>
-            🌾
-          </span>
-          <span className="mt-3 block text-2xl font-semibold">
+          <span className="block text-2xl font-semibold">
             {hi ? 'मैं फसल बेचना चाहता हूँ' : 'I want to sell my crop'}
           </span>
           <span className="mt-1 block text-base text-[#D7E6DC]">
@@ -91,10 +88,7 @@ export const LandingSection: React.FC<LandingSectionProps> = ({
           onClick={onGoToBuyer}
           className="text-left rounded-2xl bg-white border-2 border-[#143D2B] p-5 sm:p-6 min-h-36 cursor-pointer active:bg-[#F2EFE7]"
         >
-          <span className="text-3xl" aria-hidden>
-            🏪
-          </span>
-          <span className="mt-3 block text-2xl font-semibold text-[#143D2B]">
+          <span className="block text-2xl font-semibold text-[#143D2B]">
             {hi ? 'मैं फसल खरीदना चाहता हूँ' : 'I want to buy crops'}
           </span>
           <span className="mt-1 block text-base text-[#3E433C]">

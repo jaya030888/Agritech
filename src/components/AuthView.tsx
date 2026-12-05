@@ -129,8 +129,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             onClick={() => handleQuickDemo('farmer')}
             className="text-left rounded-2xl bg-[#143D2B] text-white p-5 min-h-32 cursor-pointer disabled:opacity-60"
           >
-            <span className="text-3xl">🌾</span>
-            <span className="mt-2 block text-xl font-semibold">{hi ? 'मैं किसान हूँ' : 'I am a farmer'}</span>
+            <span className="block text-xl font-semibold">{hi ? 'मैं किसान हूँ' : 'I am a farmer'}</span>
             <span className="block text-base text-[#D7E6DC]">{hi ? 'एक टैप में अंदर जाएँ' : 'Open in one tap'}</span>
           </button>
           <button
@@ -139,8 +138,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             onClick={() => handleQuickDemo('buyer')}
             className="text-left rounded-2xl bg-white border-2 border-[#143D2B] p-5 min-h-32 cursor-pointer disabled:opacity-60"
           >
-            <span className="text-3xl">🏪</span>
-            <span className="mt-2 block text-xl font-semibold text-[#143D2B]">
+            <span className="block text-xl font-semibold text-[#143D2B]">
               {hi ? 'मैं खरीदार हूँ' : 'I am a buyer'}
             </span>
             <span className="block text-base text-[#3E433C]">{hi ? 'एक टैप में अंदर जाएँ' : 'Open in one tap'}</span>

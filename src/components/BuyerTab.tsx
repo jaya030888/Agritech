@@ -12,12 +12,6 @@ interface BuyerTabProps {
   onAddRequirement: (req: BuyerRequirement) => void;
 }
 
-const CROP_ICONS: Record<CropType, string> = {
-  Paddy: '🌾',
-  Wheat: '🌿',
-  Maize: '🌽',
-};
-
 export const BuyerTab: React.FC<BuyerTabProps> = ({ t, lang, requirements, onAddRequirement }) => {
   const hi = lang === 'hi';
   const [buyerName, setBuyerName] = useState('');
@@ -122,7 +116,6 @@ export const BuyerTab: React.FC<BuyerTabProps> = ({ t, lang, requirements, onAdd
                   crop === c ? 'border-[#143D2B] bg-[#EDF2EE]' : 'border-[#D9D3C7] bg-white'
                 }`}
               >
-                <span className="text-2xl">{CROP_ICONS[c]}</span>
                 <span className="text-base font-semibold">{cropName(c)}</span>
               </button>
             ))}
@@ -265,7 +258,7 @@ export const BuyerTab: React.FC<BuyerTabProps> = ({ t, lang, requirements, onAdd
                 <div>
                   <h4 className="text-xl font-semibold">{req.buyerName}</h4>
                   <p className="text-base text-[#3E433C]">
-                    {CROP_ICONS[req.crop]} {cropName(req.crop)} · {req.district} · {req.distanceKm} km
+                    {cropName(req.crop)} · {req.district} · {req.distanceKm} km
                   </p>
                   <p className="text-base text-[#3E433C]">
                     {req.minQuantityQuintals}–{req.maxQuantityQuintals} {hi ? 'क्विंटल' : 'quintals'} · {req.paymentTerms}

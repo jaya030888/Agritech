@@ -33,8 +33,8 @@
   h2,
   h3,
   .font-editorial {
-    font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
-    letter-spacing: -0.02em;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   input,
