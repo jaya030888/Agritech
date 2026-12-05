@@ -1,0 +1,16 @@
+# MandiFair
+
+> Offline-first PWA helping Bihar farmers and FPOs compare crop buyer offers by net payout in hand and lock grade-to-price rules before inspection.
+
+- Live App: https://agritech-backend-one.vercel.app/
+- Source Code: https://github.com/jaya030888/Agritech
+
+## Core Capabilities
+- Net Payout Comparison: Deducts transport cost, mandi/weighing fees, and payment-delay credit cost from quoted grade prices.
+- Pre-Agreed Grade-to-Price Contracts: Buyers lock Grade A, Grade B, and Floor prices before physical inspection.
+- Offline-First PWA: Workbox app-shell caching, Dexie.js IndexedDB drafts, WebP/JPEG photo compression, and idempotent sync queue.
+- Human-in-the-Loop AI: Optional server-side Gemini photo pre-grade (`POST /api/grade`) labelled as an unverified estimate; humans make all final decisions.
+- Bilingual: English default with Hindi (`हिन्दी`) toggle.
+
+## Honest Scope
+- Demo dataset is seeded sample data (`isDemo: true`) with no external database or live payment settlement deployed.

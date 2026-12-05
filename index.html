@@ -5,7 +5,77 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#143D2B" />
-    <title>MandiFair</title>
+    <title>MandiFair — Net Payout &amp; Grade-Locked Crop Marketplace</title>
+    <meta
+      name="description"
+      content="MandiFair helps Bihar farmers and FPOs compare crop buyer offers by net payout in hand after transport, mandi fees, and payment delay, with Grade A/B prices locked before inspection."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://agritech-backend-one.vercel.app/" />
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MandiFair" />
+    <meta property="og:title" content="MandiFair — Know What Your Crop Is Actually Worth" />
+    <meta
+      property="og:description"
+      content="Compare crop buyer offers by estimated net payout in hand, lock grade-wise prices before inspection, and save drafts offline."
+    />
+    <meta property="og:url" content="https://agritech-backend-one.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="MandiFair — Net Payout &amp; Grade-Locked Crop Marketplace" />
+    <meta
+      name="twitter:description"
+      content="Offline-first PWA for Bihar farmers and buyers to compare net crop payouts and lock grade prices before inspection."
+    />
+
+    <!-- AEO Structured Data (WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "MandiFair",
+            "url": "https://agritech-backend-one.vercel.app/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Android, Web",
+            "inLanguage": ["en", "hi"],
+            "description": "Offline-first agricultural marketplace PWA for Bihar farmers and FPOs to compare buyer offers by net payout after transport, mandi fees, and credit delay, with pre-agreed grade-to-price contracts."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does MandiFair calculate estimated net payout?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "MandiFair subtracts distance-based transport cost, mandi or weighing fees, and payment-delay credit cost from the buyer's quoted grade price so farmers see what they actually receive per quintal."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do pre-agreed grade-to-price contracts prevent renegotiation?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Buyers publish Grade A, Grade B, and Floor prices plus a floor quality rule before inspection. Once the physical inspected grade is recorded, the price is computed automatically from the locked schedule."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does MandiFair work offline on basic smartphones?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. MandiFair is an installable PWA that caches its app shell via Workbox and stores crop listings, drafts, compressed photos, and net-payout calculations locally in IndexedDB."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
