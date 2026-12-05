@@ -108,11 +108,16 @@ src/
 tests/offlineAndSync.test.ts
 ```
 
-## Honest Limitations, Business Model & Roadmap
+## Supporting Documentation
 
-- **Limitations:** Uses seeded sample data; no live payments or logistics; AI accuracy on field photos is unmeasured; several UI strings remain English-only when Hindi is toggled. See [LIMITATIONS.md](./LIMITATIONS.md).
-- **Business Model (Proposal):** Free for farmers/FPOs; buyer-side fee on repeat-use value (inspection records, payment protection, logistics) to reduce disintermediation. See [BUSINESS_MODEL.md](./BUSINESS_MODEL.md).
-- **Roadmap:** Live Agmarknet data, FPO/expert AI accuracy testing, ratings, payment protection, logistics partners, Bhojpuri/Maithili, WhatsApp/IVR. See [ROADMAP.md](./ROADMAP.md).
+- **Architecture & Offline Sync:** [ARCHITECTURE.md](./ARCHITECTURE.md)
+- **Net Payout & Grade Pricing Logic:** [NET_PAYOUT_AND_GRADE_PRICING.md](./NET_PAYOUT_AND_GRADE_PRICING.md)
+- **AI Usage & Safety Guardrails:** [AI_USAGE.md](./AI_USAGE.md)
+- **Data Sources (Sample / Seeded):** [DATA_SOURCES.md](./DATA_SOURCES.md)
+- **Testing & Verification:** [TESTING.md](./TESTING.md)
+- **Honest Limitations:** [LIMITATIONS.md](./LIMITATIONS.md)
+- **Research & Strategy:** [Business Model](./docs/research/BUSINESS_MODEL.md) · [Competitor Analysis](./docs/research/COMPETITOR_ANALYSIS.md)
+- **Internal & Hackathon Ops:** [What Is Done](./docs/internal/WHAT_IS_DONE.md) · [Quality Assurance](./docs/internal/QUALITY_ASSURANCE.md) · [Roadmap](./docs/internal/ROADMAP.md) · [Demo Script](./docs/internal/DEMO_SCRIPT.md)
 
 ## Sources
 
@@ -122,5 +127,5 @@ tests/offlineAndSync.test.ts
 
 ## License & Author
 
-- **License:** `[ADD LICENSE — e.g. MIT]`
+- **License:** [MIT](./LICENSE)
 - **Author:** `[ADD YOUR NAME]`
