@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <rect width="800" height="480" fill="#F2EFE7"/>
+  <circle cx="620" cy="120" r="56" fill="#E6DFCE"/>
+  <path d="M0 320 Q 220 270 460 310 T 800 290 L 800 480 L 0 480 Z" fill="#E4DEC9"/>
+  <path d="M0 365 Q 280 325 540 360 T 800 345 L 800 480 L 0 480 Z" fill="#1F4D38" opacity="0.16"/>
+  <path d="M0 405 Q 240 375 520 402 T 800 390 L 800 480 L 0 480 Z" fill="#143D2B"/>
+  <!-- Minimalist grain stalks -->
+  <g stroke="#143D2B" stroke-width="2.5" stroke-linecap="round">
+    <path d="M180 410 Q 175 300 198 205"/>
+    <path d="M225 412 Q 228 290 212 190"/>
+    <path d="M268 415 Q 280 310 260 220"/>
+  </g>
+  <g fill="#8C6D46">
+    <ellipse cx="192" cy="212" rx="6" ry="12" transform="rotate(-18 192 212)"/>
+    <ellipse cx="204" cy="226" rx="6" ry="12" transform="rotate(15 204 226)"/>
+    <ellipse cx="188" cy="242" rx="6" ry="12" transform="rotate(-18 188 242)"/>
+    <ellipse cx="212" cy="196" rx="6" ry="12" transform="rotate(-10 212 196)"/>
+    <ellipse cx="223" cy="214" rx="6" ry="12" transform="rotate(16 223 214)"/>
+    <ellipse cx="211" cy="232" rx="6" ry="12" transform="rotate(-14 211 232)"/>
+    <ellipse cx="260" cy="226" rx="6" ry="12" transform="rotate(-15 260 226)"/>
+    <ellipse cx="271" cy="242" rx="6" ry="12" transform="rotate(15 271 242)"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #faf8f4;
+  --bg-tint: #f2efe7;
+  --bg-surface: #ffffff;
+  --ink: #1a1d1b;
+  --ink-muted: #5a5e59;
+  --forest: #143d2b;
+  --forest-hover: #0e2c1f;
+  --earth: #8c6d46;
+  --border: #e2ddd2;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--ink);
+    font-family: 'DM Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: 'Newsreader', 'Noto Sans Devanagari', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+}
